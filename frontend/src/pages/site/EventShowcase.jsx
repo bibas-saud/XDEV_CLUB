@@ -8,6 +8,8 @@ import {
   ArrowUpRight,
   CalendarDays,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   MapPin,
   Trophy,
@@ -30,6 +32,7 @@ import {
   Stagger,
   StaggerItem,
 } from "@/components/site/motion";
+import { useReducedMotion } from "motion/react";
 import { cn } from "@/utils/cn";
 
 /* ------------------------------------------------------------------ */
@@ -42,6 +45,7 @@ function RegisterDialog({ event, open, onOpenChange }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [registered, setRegistered] = useState(null);
+  const reduced = useReducedMotion();
 
   const mutation = useMutation({
     mutationFn: (payload) => registerParticipantPublic(event.id, payload),
@@ -96,17 +100,25 @@ function RegisterDialog({ event, open, onOpenChange }) {
           {registered ? (
             <motion.div
               key="done"
-              initial={{ opacity: 0, scale: 0.97 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: EASE_EXPO }}
+              transition={
+                reduced
+                  ? { duration: 0.2 }
+                  : { duration: 0.35, ease: EASE_EXPO }
+              }
               className="py-6 text-center"
               role="status"
             >
               <motion.span
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ type: "spring", duration: 0.5, bounce: 0.3, delay: 0.1 }}
+                transition={
+                  reduced
+                    ? { duration: 0.2 }
+                    : { type: "spring", duration: 0.5, bounce: 0.3, delay: 0.1 }
+                }
                 className="mx-auto grid h-14 w-14 place-items-center bg-signal text-white"
               >
                 <Check size={24} aria-hidden="true" />
@@ -131,10 +143,10 @@ function RegisterDialog({ event, open, onOpenChange }) {
           ) : (
             <motion.form
               key="form"
-              initial={{ opacity: 0 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduced ? 0.2 : 0.25 }}
               onSubmit={handleSubmit}
               noValidate
             >
@@ -162,9 +174,12 @@ function RegisterDialog({ event, open, onOpenChange }) {
                     value={form.name}
                     onChange={(e) => setField("name", e.target.value)}
                     aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? "reg-name-error" : undefined}
                   />
                   {errors.name && (
-                    <p className="text-xs text-destructive">{errors.name}</p>
+                    <p id="reg-name-error" role="alert" className="text-xs text-destructive">
+                      {errors.name}
+                    </p>
                   )}
                 </div>
                 <div className="grid gap-2">
@@ -183,9 +198,12 @@ function RegisterDialog({ event, open, onOpenChange }) {
                     value={form.email}
                     onChange={(e) => setField("email", e.target.value)}
                     aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? "reg-email-error" : undefined}
                   />
                   {errors.email && (
-                    <p className="text-xs text-destructive">{errors.email}</p>
+                    <p id="reg-email-error" role="alert" className="text-xs text-destructive">
+                      {errors.email}
+                    </p>
                   )}
                 </div>
                 <div className="grid gap-5 sm:grid-cols-2">
@@ -255,26 +273,41 @@ function RegisterDialog({ event, open, onOpenChange }) {
 /* Lightbox                                                            */
 /* ------------------------------------------------------------------ */
 
-function Lightbox({ photos, index, onClose }) {
+function Lightbox({ photos, index, onClose, onChange }) {
+  const reduced = useReducedMotion();
+  const open = index !== -1;
+  const step = (delta) =>
+    onChange(Math.min(Math.max(index + delta, 0), photos.length - 1));
+
   return (
-    <Dialog open={index !== -1} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         showCloseButton={false}
         className="max-h-[92vh] max-w-4xl overflow-hidden border-border bg-transparent p-0 [&>button]:hidden"
+        onKeyDown={(e) => {
+          if (!open) return;
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            step(1);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            step(-1);
+          }
+        }}
       >
         <DialogTitle asChild>
           <span className="sr-only">Event photo viewer</span>
         </DialogTitle>
         <AnimatePresence mode="wait">
-          {index !== -1 && (
+          {open && (
             <motion.img
               key={photos[index]}
               src={photos[index]}
               alt={`Event photo ${index + 1} of ${photos.length}`}
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.3, ease: EASE_EXPO }}
+              transition={{ duration: reduced ? 0.15 : 0.3, ease: EASE_EXPO }}
               className="max-h-[92vh] w-full object-contain"
             />
           )}
@@ -283,10 +316,38 @@ function Lightbox({ photos, index, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Close photo viewer"
-          className="absolute top-3 right-3 grid h-9 w-9 place-items-center bg-black/60 text-white backdrop-blur transition-colors hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute top-3 right-3 grid h-10 w-10 place-items-center bg-black/60 text-white backdrop-blur transition-colors hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CloseIcon size={16} aria-hidden="true" />
         </button>
+        {photos.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              disabled={index <= 0}
+              aria-label="Previous photo"
+              className="absolute top-1/2 left-3 grid h-11 w-11 -translate-y-1/2 place-items-center bg-black/60 text-white backdrop-blur transition-colors hover:bg-black/80 disabled:opacity-30 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              disabled={index >= photos.length - 1}
+              aria-label="Next photo"
+              className="absolute top-1/2 right-3 grid h-11 w-11 -translate-y-1/2 place-items-center bg-black/60 text-white backdrop-blur transition-colors hover:bg-black/80 disabled:opacity-30 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+            <p
+              aria-live="polite"
+              className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-sm bg-black/60 px-2.5 py-1 font-mono text-[10px] tracking-[0.2em] text-white uppercase"
+            >
+              {String(index + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}
+            </p>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -345,6 +406,7 @@ export default function EventShowcase() {
   const { data: event, isLoading, isError } = usePublicEvent(id);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(-1);
+  const reduced = useReducedMotion();
 
   if (isError || (!isLoading && !event)) {
     return (
@@ -415,9 +477,13 @@ export default function EventShowcase() {
         />
         <div className="mx-auto max-w-[110rem] px-5 sm:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35, duration: 0.8, ease: EASE_EXPO }}
+            transition={
+              reduced
+                ? { duration: 0.2 }
+                : { delay: 0.35, duration: 0.8, ease: EASE_EXPO }
+            }
             className="pt-10"
           >
             <Link
@@ -602,11 +668,13 @@ export default function EventShowcase() {
                   </Magnetic>
                 ) : (
                   <p className="bg-muted px-4 py-3 text-center font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
-                    {event.spots_left <= 0
-                      ? "Fully booked"
-                      : event.registration_open
-                        ? "Opens soon"
-                        : "Registration closed"}
+                    {event.status === "past"
+                      ? "This event has ended"
+                      : event.spots_left <= 0
+                        ? "Fully booked"
+                        : !event.registration_open
+                          ? "Registration closed"
+                          : "Opens soon"}
                   </p>
                 )}
               </div>
@@ -623,6 +691,7 @@ export default function EventShowcase() {
       <Lightbox
         photos={event.photos ?? []}
         index={photoIndex}
+        onChange={setPhotoIndex}
         onClose={() => setPhotoIndex(-1)}
       />
     </>
