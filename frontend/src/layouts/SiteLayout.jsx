@@ -21,7 +21,7 @@ export function SiteLayout() {
   const reduced = useReducedMotion();
   const lenisRef = useRef(null);
 
-  useScrollSnap(lenisRef, !reduced);
+  useScrollSnap(lenisRef, !reduced, location.pathname);
 
   useEffect(() => {
     if (reduced) return;

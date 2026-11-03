@@ -7,12 +7,13 @@ const EXPO_OUT = (t) => 1 - Math.pow(2, -10 * t);
  * Anchors are elements carrying [data-snap]; the target inside each depends
  * on its name:
  *   portal-white  → end of the pinned carousel (wash fully white)
- *   logo-settled  → just after the interlude logo finishes entering
  *   manifesto     → pinned start of the manifesto curtain
- * Any wheel/touch input cancels a pending glide. No-op when `enabled` is
- * false (reduced motion) or when the page has no anchors.
+ * Re-measured whenever the route key changes (fresh anchors per page) and
+ * on resize. User wheel/touch input starts a cooldown instead of being
+ * overridden mid-glide — `lock` is NOT used, so a real wheel always wins.
+ * No-op when `enabled` is false (reduced motion) or when the page has no anchors.
  */
-export function useScrollSnap(lenisRef, enabled) {
+export function useScrollSnap(lenisRef, enabled, routeKey) {
   useEffect(() => {
     if (!enabled) return;
 
@@ -36,9 +37,19 @@ export function useScrollSnap(lenisRef, enabled) {
     };
     measure();
     window.addEventListener("resize", measure);
+    /* re-measure once late content (fonts, async data, media) has settled */
+    const lateMeasures = [500, 1400].map((ms) => setTimeout(measure, ms));
+    const earlyMeasures = [];
 
     const cancel = () => {
       cooldownUntil = performance.now() + 900;
+      /* a deliberate input during an active glide retakes control */
+      if (gliding && lenisRef.current) {
+        lenisRef.current.stop();
+        gliding = false;
+        stillFrames = 0;
+        requestAnimationFrame(() => lenisRef.current?.start());
+      }
     };
     window.addEventListener("wheel", cancel, { passive: true });
     window.addEventListener("touchstart", cancel, { passive: true });
@@ -68,7 +79,6 @@ export function useScrollSnap(lenisRef, enabled) {
       lenisRef.current.scrollTo(near.target, {
         duration: 0.85,
         easing: EXPO_OUT,
-        lock: true,
         onComplete: () => {
           gliding = false;
           lastY = window.scrollY;
@@ -79,9 +89,11 @@ export function useScrollSnap(lenisRef, enabled) {
 
     return () => {
       cancelAnimationFrame(raf);
+      earlyMeasures.forEach(clearTimeout);
+      lateMeasures.forEach(clearTimeout);
       window.removeEventListener("resize", measure);
       window.removeEventListener("wheel", cancel);
       window.removeEventListener("touchstart", cancel);
     };
-  }, [enabled, lenisRef]);
+  }, [enabled, lenisRef, routeKey]);
 }

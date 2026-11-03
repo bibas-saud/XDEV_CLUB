@@ -64,8 +64,8 @@ export default function PublicMember() {
               <div className="h-2 bg-primary" />
               <CardContent className="flex flex-col items-center gap-4 py-8 text-center">
                 <Avatar className="size-28 border-2 shadow-sm">
-                  {withPhotoBust(member) && (
-                    <AvatarImage src={withPhotoBust(member)} alt={member.full_name} />
+                  {member.photo_url && (
+                    <AvatarImage src={member.photo_url} alt={member.full_name} />
                   )}
                   <AvatarFallback className="text-2xl">
                     {initials(member.full_name)}
