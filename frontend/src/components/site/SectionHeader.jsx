@@ -4,6 +4,7 @@ import { Reveal, SplitWords } from "./motion";
 /**
  * Section opener: mono index + label on the hairline, then the
  * uppercase display title. One system for every section on the site.
+ * Pass `progress` for scrub-linked titles; time-based otherwise.
  */
 export function SectionHeader({
   index,
@@ -11,6 +12,8 @@ export function SectionHeader({
   title,
   align = "left",
   className,
+  progress,
+  window,
 }) {
   const centered = align === "center";
   return (
@@ -40,7 +43,11 @@ export function SectionHeader({
           centered && "mx-auto"
         )}
       >
-        {typeof title === "string" ? <SplitWords text={title} /> : title}
+        {typeof title === "string" ? (
+          <SplitWords text={title} progress={progress} window={window} />
+        ) : (
+          title
+        )}
       </h2>
     </div>
   );

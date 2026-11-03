@@ -77,7 +77,7 @@ function useScramble(text) {
 
 function HeroIntro({ onDark = false }) {
   return (
-    <div className="mx-auto flex max-w-[110rem] flex-col justify-between gap-10 lg:flex-row lg:items-end">
+    <div className="flex w-full max-w-[110rem] flex-col justify-between gap-10 lg:flex-row lg:items-end">
       <div className="max-w-3xl">
         {!onDark && (
           <div className="mb-8 flex items-center justify-between gap-4 border-b border-border pb-4">
@@ -99,7 +99,7 @@ function HeroIntro({ onDark = false }) {
             </p>
           </div>
         )}
-        <h1 className="display select-none text-[clamp(2.9rem,9vw,8.75rem)]">
+        <h1 className="display select-none text-[clamp(2.8rem,min(9vw,8.75svh),8.75rem)]">
           <span className="sr-only">
             {hero.titleLines.map((l) => l.text).join(" ")}
           </span>
@@ -559,9 +559,9 @@ export default function ShowcaseFlythrough() {
         hudIdxRef.current.textContent = `${String(frontIdx + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`;
 
       /* hero — thesis stands still, then hands the stage back to the
-         reel on scroll (scroll-linked, never time-blocked) */
+         reel early in the beat so the reveal owns the scene, not the hero */
       if (heroRef.current) {
-        const hp = smooth(pageP, 0, 0.14);
+        const hp = smooth(pageP, 0, 0.05);
         heroRef.current.style.opacity = String(1 - hp);
         heroRef.current.style.transform = `translateY(${(-hp * 12).toFixed(2)}vh)`;
       }
@@ -639,10 +639,12 @@ export default function ShowcaseFlythrough() {
           ))}
         </div>
 
-        {/* hero — thesis over the reel; dissolves on scroll */}
+        {/* hero — thesis over the reel; dissolves on scroll.
+            Anchored inside a safe box (nav height above, HUD below) so no
+            viewport can push the headline under the navbar. */}
         <div
           ref={heroRef}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[280] px-5 pb-24 sm:px-8 will-change-[opacity,transform]"
+          className="pointer-events-none absolute inset-x-0 top-16 bottom-0 z-[280] flex flex-col justify-end px-5 pb-20 will-change-[opacity,transform] sm:px-8"
         >
           {/* vignette scrim: keeps white type legible over bright reels */}
           <div

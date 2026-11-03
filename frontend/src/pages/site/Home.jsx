@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useTransform } from "motion/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { SectionHeader } from "@/components/site/SectionHeader";
 import { EventIndexList } from "@/components/site/EventIndexList";
@@ -11,9 +11,9 @@ import {
   Marquee,
   Reveal,
   SplitWords,
-  Stagger,
-  StaggerItem,
+  ScrubStaggerItem,
 } from "@/components/site/motion";
+import { useSceneProgress } from "@/hooks/scene";
 import {
   hero,
   manifesto,
@@ -139,9 +139,8 @@ const WORD_OUTLINE = new Set(["everything"]);
 const WORD_SERIF = new Set(["curious"]);
 const LINE_INDENTS = ["sm:pl-0", "sm:pl-[9%]", "sm:pl-[2%]", "sm:pl-[15%]"];
 
-function RevealWord({ children, progress, start }) {
-  const end = start + 0.09;
-  const y = useTransform(progress, [start, end], ["115%", "-8%"]);
+function RevealWord({ children, progress, start, end }) {
+  const y = useTransform(progress, [start, end], ["115%", "0%"]);
   const opacity = useTransform(progress, [start, end], [0, 1]);
   const clean = children.replace(/[.,—]/g, "").toLowerCase();
   return (
@@ -164,12 +163,11 @@ function RevealWord({ children, progress, start }) {
 function Manifesto() {
   const ref = useRef(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end end"],
-  });
-  const ruleScale = useTransform(scrollYProgress, [0.02, 0.16], [0, 1]);
-  const ghostY = useTransform(scrollYProgress, [0, 1], ["14%", "-14%"]);
+  /* one damped progress drives the pin: words, hairline and ghost type
+     all share the same physical motion (scrub semantics, Motion stack) */
+  const progress = useSceneProgress(ref, { offset: ["start start", "end end"] });
+  const ruleScale = useTransform(progress, [0.02, 0.16], [0, 1]);
+  const ghostY = useTransform(progress, [0, 1], ["14%", "-14%"]);
 
   const totalWords = manifesto.lines.join(" ").split(" ").length;
   const renderLine = (line, li) => {
@@ -177,12 +175,16 @@ function Manifesto() {
       .slice(0, li)
       .reduce((n, l) => n + l.split(" ").length, 0);
     const nodes = line.split(" ").map((word, wi) => {
-      const start = 0.08 + ((offset + wi) / totalWords) * 0.6;
+      /* every word lands well before the pin releases — nothing is
+         still animating as the section exits */
+      const start = 0.04 + ((offset + wi) / totalWords) * 0.55;
+      const end = start + 0.12;
       return (
         <RevealWord
           key={`${word}-${offset + wi}`}
-          progress={scrollYProgress}
+          progress={progress}
           start={start}
+          end={end}
         >
           {word}
         </RevealWord>
@@ -202,7 +204,6 @@ function Manifesto() {
     return (
       <section
         ref={ref}
-        data-snap="manifesto"
         className="relative z-10 flex min-h-svh items-center border-y border-border bg-background"
       >
         <div className="mx-auto w-full max-w-6xl px-5 py-24 sm:px-8">
@@ -230,7 +231,6 @@ function Manifesto() {
   return (
     <section
       ref={ref}
-      data-snap="manifesto"
       className="grain relative z-10 flex h-[180vh] items-center justify-center overflow-hidden border-t border-border bg-background border-b"
     >
       {/* ghost backdrop type drifting against the scroll */}
@@ -249,7 +249,7 @@ function Manifesto() {
           {/* meta row with drawing hairline */}
           <div className="mb-10 flex items-center gap-5 sm:mb-14">
             <span className="font-mono text-[11px] tracking-[0.24em] text-signal">
-              01
+              00
             </span>
             <motion.span
               style={{ scaleX: ruleScale }}
@@ -280,36 +280,50 @@ function Manifesto() {
 /* ------------------------------------------------------------------ */
 
 function Practice() {
+  const ref = useRef(null);
+  /* the section's own scrub: rows rise in reading order under the
+     user's hand, fully landed before the section leaves the screen */
+  const progress = useSceneProgress(ref, {
+    offset: ["start end", "end 60%"],
+  });
+
   return (
-    <section className="mx-auto max-w-[110rem] px-5 py-24 sm:px-8 sm:py-32">
+    <section ref={ref} className="mx-auto max-w-[110rem] px-5 py-24 sm:px-8 sm:py-32">
       <SectionHeader
         index="01"
         eyebrow={pillars.label}
         title={pillars.title}
+        progress={progress}
+        window={[0.02, 0.38]}
       />
       <div className="mt-14">
-        <Stagger gap={0.1}>
-          {pillars.items.map((pillar) => (
-            <StaggerItem key={pillar.index} y={24}>
-              <article className="group grid items-start gap-x-10 gap-y-3 border-t border-border py-9 transition-colors duration-300 last:border-b hover:bg-foreground/[0.03] sm:grid-cols-[5rem_1fr_1.2fr_auto] sm:py-11 dark:hover:bg-white/[0.03]">
-                <span className="font-mono text-xs tracking-widest text-muted-foreground transition-colors duration-300 group-hover:text-signal">
-                  {pillar.index}
-                </span>
-                <h3 className="display-tight text-3xl tracking-tight transition-transform duration-300 ease-out group-hover:translate-x-2 sm:text-5xl">
-                  {pillar.name}
-                </h3>
-                <p className="max-w-md text-sm leading-relaxed text-muted-foreground text-pretty sm:justify-self-end">
-                  {pillar.body}
-                </p>
-                <ArrowUpRight
-                  size={22}
-                  aria-hidden="true"
-                  className="hidden self-center opacity-0 transition-all duration-300 ease-out group-hover:opacity-100 sm:block"
-                />
-              </article>
-            </StaggerItem>
-          ))}
-        </Stagger>
+        {pillars.items.map((pillar, i) => (
+          <ScrubStaggerItem
+            key={pillar.index}
+            progress={progress}
+            index={i}
+            total={pillars.items.length}
+            y={28}
+            window={[0.3, 0.85]}
+          >
+            <article className="group grid items-start gap-x-10 gap-y-3 border-t border-border py-9 transition-colors duration-300 last:border-b hover:bg-foreground/[0.03] sm:grid-cols-[5rem_1fr_1.2fr_auto] sm:py-11 dark:hover:bg-white/[0.03]">
+              <span className="font-mono text-xs tracking-widest text-muted-foreground transition-colors duration-300 group-hover:text-signal">
+                {pillar.index}
+              </span>
+              <h3 className="display-tight text-3xl tracking-tight transition-transform duration-300 ease-out group-hover:translate-x-2 sm:text-5xl">
+                {pillar.name}
+              </h3>
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground text-pretty sm:justify-self-end">
+                {pillar.body}
+              </p>
+              <ArrowUpRight
+                size={22}
+                aria-hidden="true"
+                className="hidden self-center opacity-0 transition-all duration-300 ease-out group-hover:opacity-100 sm:block"
+              />
+            </article>
+          </ScrubStaggerItem>
+        ))}
       </div>
     </section>
   );
@@ -358,13 +372,15 @@ function LivePulse() {
 /* ------------------------------------------------------------------ */
 
 function EventsTeaser() {
+  const ref = useRef(null);
+  const progress = useSceneProgress(ref, { offset: ["start 85%", "end 60%"] });
   const { data, isLoading, isError, refetch } = usePublicEvents("upcoming", 4);
   const events = data?.items ?? [];
 
   return (
-    <section className="mx-auto max-w-[110rem] px-5 py-24 sm:px-8 sm:py-32">
+    <section ref={ref} className="mx-auto max-w-[110rem] px-5 py-24 sm:px-8 sm:py-32">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <SectionHeader index="02" eyebrow="On the calendar" title="Next up" />
+        <SectionHeader index="02" eyebrow="On the calendar" title="Next up" progress={progress} window={[0.06, 0.5]} />
         <Reveal delay={0.15}>
           <Link
             to="/events"
@@ -450,6 +466,8 @@ function MemberChip({ member }) {
 }
 
 function TeamTeaser() {
+  const ref = useRef(null);
+  const progress = useSceneProgress(ref, { offset: ["start end", "end 70%"] });
   const { data, isLoading, isError, refetch } = useActiveMembers();
   const members = data ?? [];
   const half = Math.ceil(members.length / 2);
@@ -457,12 +475,14 @@ function TeamTeaser() {
   const rowB = members.slice(half);
 
   return (
-    <section className="overflow-hidden border-y border-border py-24 sm:py-32">
+    <section ref={ref} className="overflow-hidden border-y border-border py-24 sm:py-32">
       <SectionHeader
         index="03"
         eyebrow="The people"
         title="Builders, not resumes"
         align="center"
+        progress={progress}
+        window={[0.08, 0.5]}
       />
       <div className="mt-14 space-y-4">
         {isLoading ? (
@@ -523,8 +543,13 @@ function TeamTeaser() {
 /* ------------------------------------------------------------------ */
 
 function ClosingCta() {
+  const ref = useRef(null);
+  const progress = useSceneProgress(ref, { offset: ["start end", "end 80%"] });
+  const ctaY = useTransform(progress, [0.5, 0.85], [26, 0]);
+  const ctaOpacity = useTransform(progress, [0.5, 0.85], [0, 1]);
+
   return (
-    <section className="grain relative overflow-hidden">
+    <section ref={ref} className="grain relative overflow-hidden">
       <div className="mx-auto max-w-[110rem] px-5 py-28 text-center sm:px-8 sm:py-40">
         <Reveal>
           <p className="font-mono text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
@@ -535,10 +560,10 @@ function ClosingCta() {
           <SplitWords
             text="Ready to commit?"
             highlightWords={["commit?"]}
-            stagger={0.08}
+            progress={progress}
           />
         </h2>
-        <Reveal delay={0.4} className="mt-12">
+        <motion.div style={{ y: ctaY, opacity: ctaOpacity }} className="mt-12">
           <Link
             to="/events"
             className="group inline-flex items-center gap-4 bg-foreground px-8 py-4 font-mono text-xs tracking-[0.18em] text-background uppercase transition-colors duration-200 hover:bg-signal hover:text-white active:scale-[0.98]"
@@ -550,7 +575,7 @@ function ClosingCta() {
               className="transition-transform duration-300 ease-out group-hover:translate-x-1"
             />
           </Link>
-        </Reveal>
+        </motion.div>
       </div>
     </section>
   );

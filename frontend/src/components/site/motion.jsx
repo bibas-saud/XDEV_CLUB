@@ -10,9 +10,52 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
+import { SCENE } from "@/hooks/scene";
 
 export const EASE_EXPO = [0.19, 1, 0.22, 1];
 export const EASE_QUART = [0.165, 0.84, 0.44, 1];
+
+/* ------------------------------------------------------------------ */
+/* ScrubStagger — child items reveal along one shared scene progress.  */
+/* Each item owns a fixed window inside the scene's settle band, so    */
+/* rows land in reading order while the user still holds the scroll.   */
+/* Time-based Stagger remains for one-shot entrances elsewhere.        */
+/* ------------------------------------------------------------------ */
+
+export function ScrubStagger({ children, className, ...rest }) {
+  return (
+    <div className={cn("relative", className)} {...rest}>
+      {children}
+    </div>
+  );
+}
+
+export function ScrubStaggerItem({
+  progress,
+  index,
+  total,
+  y = 30,
+  className,
+  children,
+  window: windowRange = [SCENE.enterAt, SCENE.settleBy],
+  ...rest
+}) {
+  const reduced = useReducedMotion();
+  const slot = (windowRange[1] - windowRange[0]) / Math.max(total, 1);
+  const start = windowRange[0] + index * slot;
+  const end = Math.min(start + slot * 0.85, windowRange[1] + slot * 0.35);
+  const ty = useTransform(progress, [start, end], [reduced ? 0 : y, 0]);
+  const opacity = useTransform(progress, [start, end], [0, 1]);
+  return (
+    <motion.div
+      style={{ y: ty, opacity }}
+      className={cn(className, !reduced && "will-change-transform")}
+      {...rest}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Reveal — entrance when scrolled into view. ease-out-expo, y+opacity */
@@ -89,8 +132,33 @@ export function StaggerItem({ children, y = 26, className, ...rest }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* SplitWords — headline reveals word by word from behind a mask       */
+/* SplitWords — headline reveals word by word from behind a mask.      */
+/* Two modes: time (whileInView, once) for ordinary pages, or scrub    */
+/* (driven by a shared scene progress MotionValue) so words rise       */
+/* under the user's hand — never before or after their window.         */
 /* ------------------------------------------------------------------ */
+
+function ScrubWord({ progress, start, end, word, highlight, isLast }) {
+  const reduced = useReducedMotion();
+  const y = useTransform(progress, [start, end], ["115%", "0%"]);
+  const opacity = useTransform(progress, [start, end], [0, 1]);
+  return (
+    <span aria-hidden="true" className="inline-block overflow-hidden pb-[0.08em] -mb-[0.08em] align-bottom">
+      <motion.span
+        style={{ y, opacity }}
+        className={cn(
+          "inline-block",
+          highlight && "text-signal",
+          !reduced && "will-change-transform"
+        )}
+      >
+        {word}
+      </motion.span>
+      {!isLast && <span>&nbsp;</span>}
+    </span>
+  );
+}
+
 export function SplitWords({
   text,
   className,
@@ -98,10 +166,42 @@ export function SplitWords({
   stagger = 0.055,
   delay = 0,
   once = true,
+  progress,
+  window: windowRange = [SCENE.enterAt, SCENE.settleBy],
 }) {
   const reduced = useReducedMotion();
   const words = String(text).split(" ");
   const highlights = new Set(highlightWords.map((w) => w.toLowerCase()));
+
+  /* scrub mode — one hand-driven timeline per scene */
+  if (progress) {
+    const [wStart, wEnd] = windowRange;
+    const slot = (wEnd - wStart) / words.length;
+    return (
+      <motion.span
+        className={cn("inline", className)}
+        aria-label={text}
+        role="text"
+      >
+        {words.map((word, i) => {
+          const clean = word.replace(/[.,—?]/g, "").toLowerCase();
+          return (
+            <ScrubWord
+              key={`${word}-${i}`}
+              progress={progress}
+              start={wStart + i * slot}
+              end={wStart + i * slot + slot * 0.85}
+              word={word}
+              highlight={highlights.has(clean)}
+              isLast={i === words.length - 1}
+            />
+          );
+        })}
+      </motion.span>
+    );
+  }
+
+  /* time mode — one-shot entrance */
   return (
     <motion.span
       className={cn("inline", className)}

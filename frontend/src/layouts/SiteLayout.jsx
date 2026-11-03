@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Lenis from "lenis";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { useScrollSnap } from "@/hooks/useScrollSnap";
 import { LenisContext } from "@/hooks/lenis";
 import {
   CustomCursor,
@@ -20,8 +19,6 @@ export function SiteLayout() {
   const location = useLocation();
   const reduced = useReducedMotion();
   const lenisRef = useRef(null);
-
-  useScrollSnap(lenisRef, !reduced, location.pathname);
 
   useEffect(() => {
     if (reduced) return;
