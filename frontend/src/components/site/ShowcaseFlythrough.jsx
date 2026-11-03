@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import whiteLogo from "@/assets/small-white-logo.png";
-import { site, showcase } from "@/features/public/content";
+import { site, showcase, hero } from "@/features/public/content";
 import { showcaseItems } from "@/features/public/showcase";
+import { cn } from "@/utils/cn";
 
 /* ------------------------------------------------------------------ */
 /* Tuning — orbit ring à la cipher.tv: slow idle spin, scroll bursts   */
@@ -67,6 +70,110 @@ function useScramble(text) {
 }
 
 /* ------------------------------------------------------------------ */
+/* HeroIntro — the thesis, layered over the reel. Static text (readable */
+/* from first paint); the reel animates as atmosphere behind it. The    */
+/* layer dissolves upward, scroll-linked, as the orbit takes over.      */
+/* ------------------------------------------------------------------ */
+
+function HeroIntro({ onDark = false }) {
+  return (
+    <div className="mx-auto flex max-w-[110rem] flex-col justify-between gap-10 lg:flex-row lg:items-end">
+      <div className="max-w-3xl">
+        {!onDark && (
+          <div className="mb-8 flex items-center justify-between gap-4 border-b border-border pb-4">
+            <p className="font-mono text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
+              {hero.eyebrow}
+            </p>
+            <p className="hidden font-mono text-[11px] tracking-[0.24em] text-muted-foreground uppercase sm:block">
+              Est. on campus
+            </p>
+          </div>
+        )}
+        {onDark && (
+          <div className="mb-8 flex items-center justify-between gap-4 border-b border-white/20 pb-4">
+            <p className="font-mono text-[11px] tracking-[0.24em] text-white/60 uppercase">
+              {hero.eyebrow}
+            </p>
+            <p className="hidden font-mono text-[11px] tracking-[0.24em] text-white/60 uppercase sm:block">
+              Est. on campus
+            </p>
+          </div>
+        )}
+        <h1 className="display select-none text-[clamp(2.9rem,9vw,8.75rem)]">
+          <span className="sr-only">
+            {hero.titleLines.map((l) => l.text).join(" ")}
+          </span>
+          {hero.titleLines.map((line, i) => (
+            <span
+              key={line.text}
+              aria-hidden="true"
+              className="block pb-[0.06em]"
+            >
+              <span
+                className={cn(
+                  "block",
+                  line.outline && (onDark ? "text-stroke-white" : "text-stroke"),
+                )}
+              >
+                {line.text}
+                {i < hero.titleLines.length - 1 && (
+                  <span className={onDark ? "text-white/35" : "text-signal"}>.</span>
+                )}
+              </span>
+            </span>
+          ))}
+        </h1>
+        <p
+          className={cn(
+            "mt-6 max-w-md text-pretty text-base leading-relaxed sm:text-lg",
+            onDark ? "text-white/70" : "text-muted-foreground",
+          )}
+        >
+          {hero.subtitle}
+        </p>
+        <div
+          className={cn(
+            "mt-8 flex flex-wrap items-center gap-8",
+            onDark && "pointer-events-auto",
+          )}
+        >
+          <Link
+            to={hero.primaryCta.href}
+            className={cn(
+              "group inline-flex items-center gap-4 px-8 py-4 font-mono text-xs tracking-[0.18em] uppercase transition-colors duration-200 active:scale-[0.98]",
+              onDark
+                ? "bg-white text-portal hover:bg-signal hover:text-white"
+                : "bg-foreground text-background hover:bg-signal hover:text-white",
+            )}
+          >
+            {hero.primaryCta.label}
+            <ArrowRight
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-300 ease-out group-hover:translate-x-1"
+            />
+          </Link>
+          <Link
+            to={hero.secondaryCta.href}
+            className={cn(
+              "arrow-link group font-mono text-xs tracking-[0.18em] uppercase transition-colors hover:text-foreground",
+              onDark ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <span className="hidden items-center sm:inline-flex">
+              <span className="grid h-11 w-11 place-items-center border sm:border-white/25">
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </span>
+            </span>
+            <span className="link-sweep">{hero.secondaryCta.label}</span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* StaticReel — reduced-motion fallback                                */
 /* ------------------------------------------------------------------ */
 
@@ -76,10 +183,8 @@ function StaticReel({ items }) {
       aria-label={showcase.eyebrow}
       className="mx-auto max-w-[110rem] px-5 pt-28 pb-16 sm:px-8"
     >
-      <p className="font-mono text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
-        {showcase.eyebrow}
-      </p>
-      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <HeroIntro />
+      <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2">
         {items.map((item, i) => (
           <figure key={`${item.title}-${i}`} className="group">
             <div className="relative aspect-video overflow-hidden border border-border bg-card">
@@ -141,6 +246,7 @@ export default function ShowcaseFlythrough() {
   const hudRef = useRef(null);
   const hudPctRef = useRef(null);
   const hudIdxRef = useRef(null);
+  const heroRef = useRef(null);
   const hoveredRef = useRef(null);
   const lastMoveRef = useRef(0);
   const mouseRef = useRef({ x: -1, y: -1 });
@@ -160,7 +266,7 @@ export default function ShowcaseFlythrough() {
       cardElsRef.current[hoveredRef.current]?.classList.remove("is-hovered");
     cardElsRef.current[idx]?.classList.add("is-hovered");
     if (cardElsRef.current[idx])
-      cardElsRef.current[idx].style.zIndex = String(400 + idx * 4);
+      cardElsRef.current[idx].style.zIndex = String(200 + idx * 4);
     stageRef.current?.setAttribute("data-hovering", "1");
     hoveredRef.current = idx;
     setHoveredIdx(idx);
@@ -452,6 +558,14 @@ export default function ShowcaseFlythrough() {
       if (hudIdxRef.current)
         hudIdxRef.current.textContent = `${String(frontIdx + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`;
 
+      /* hero — thesis stands still, then hands the stage back to the
+         reel on scroll (scroll-linked, never time-blocked) */
+      if (heroRef.current) {
+        const hp = smooth(pageP, 0, 0.14);
+        heroRef.current.style.opacity = String(1 - hp);
+        heroRef.current.style.transform = `translateY(${(-hp * 12).toFixed(2)}vh)`;
+      }
+
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -475,7 +589,7 @@ export default function ShowcaseFlythrough() {
     >
       <div
         ref={stageRef}
-        className="showcase-stage grain sticky top-0 z-0 h-svh overflow-hidden bg-[#050505] text-white"
+        className="showcase-stage grain sticky top-0 z-0 h-svh overflow-hidden bg-portal text-white"
         style={{ perspective: "1200px" }}
       >
         {/* orbiting ring */}
@@ -492,7 +606,7 @@ export default function ShowcaseFlythrough() {
             >
               <div
                 data-cursor="hover"
-                className="showcase-inner group relative aspect-[16/9] overflow-hidden bg-[#101012]"
+                className="showcase-inner group relative aspect-[16/9] overflow-hidden bg-portal-card"
               >
                 {item.src ? (
                   item.type === "video" ? (
@@ -523,6 +637,19 @@ export default function ShowcaseFlythrough() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* hero — thesis over the reel; dissolves on scroll */}
+        <div
+          ref={heroRef}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[280] px-5 pb-24 sm:px-8 will-change-[opacity,transform]"
+        >
+          {/* vignette scrim: keeps white type legible over bright reels */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 -top-20 bottom-0 -z-10 bg-gradient-to-t from-portal via-portal/80 to-transparent"
+          />
+          <HeroIntro onDark />
         </div>
 
         {/* center mark — dissolves as the portal wash takes over */}

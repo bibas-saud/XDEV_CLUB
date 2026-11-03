@@ -180,6 +180,12 @@
     -webkit-text-stroke: 1px var(--color-foreground);
   }
 
+  /* Outlined stroke for always-dark surfaces (portal stage) — theme-invariant. */
+  .text-stroke-white {
+    color: transparent;
+    -webkit-text-stroke: 1px oklch(100% 0 0);
+  }
+
   /* Film grain — barely-there; keeps large flat fields alive. */
   .grain::after {
     content: "";
