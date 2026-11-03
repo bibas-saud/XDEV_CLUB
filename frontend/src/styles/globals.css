@@ -12,31 +12,62 @@
   --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
   --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* Public site — "Studio Index": monochrome + surgical cobalt */
-  --color-signal: #2038e6;
-  --color-signal-soft: #2038e614;
-  --color-paper: #f4f4f2;
+  /* ── Primitives (OKLCH) ─────────────────────────────────────────── */
 
-  --color-background: #fafafa;
-  --color-foreground: #09090b;
-  --color-card: #ffffff;
-  --color-card-foreground: #09090b;
-  --color-muted: #f4f4f5;
-  --color-muted-foreground: #71717a;
-  --color-border: #e4e4e7;
-  --color-input: #e4e4e7;
-  --color-ring: #09090b;
+  /* Brand — surgical cobalt signal (movement, indices, focus), never body text */
+  --signal-500: oklch(52% 0.26 266);
+  --signal-400: oklch(57% 0.24 271);
 
-  --color-primary: #09090b;
-  --color-primary-foreground: #fafafa;
-  --color-secondary: #f4f4f5;
-  --color-secondary-foreground: #18181b;
-  --color-accent: #f4f4f5;
-  --color-accent-foreground: #09090b;
-  --color-destructive: #dc2626;
-  --color-destructive-foreground: #ffffff;
-  --color-success: #16a34a;
-  --color-success-foreground: #ffffff;
+  /* Paper — warm off-white for editorial bands */
+  --paper: oklch(96.4% 0.003 100);
+
+  /* Portal — the orbit scene's near-black stage */
+  --portal: oklch(13% 0 0);
+  --portal-card: oklch(18.5% 0.006 285);
+
+  /* Neutrals — zinc scale */
+  --zinc-50: oklch(98.5% 0 0);
+  --zinc-100: oklch(96.7% 0.001 286.375);
+  --zinc-200: oklch(92% 0.004 286.32);
+  --zinc-400: oklch(70.5% 0.015 286.067);
+  --zinc-500: oklch(55.2% 0.016 285.938);
+  --zinc-800: oklch(27.4% 0.006 286.033);
+  --zinc-900: oklch(21% 0.006 285.885);
+  --zinc-950: oklch(14.1% 0.005 285.823);
+
+  /* Status */
+  --red-600: oklch(57.7% 0.245 27.325);
+  --red-500: oklch(63.7% 0.237 25.331);
+  --green-600: oklch(59.6% 0.145 163.225);
+  --green-500: oklch(72.3% 0.192 149.579);
+  --white: oklch(100% 0 0);
+
+  /* ── Semantic — "Studio Index": monochrome + surgical cobalt ────── */
+  --color-signal: var(--signal-500);
+  --color-signal-soft: color-mix(in oklab, var(--signal-500) 8%, transparent);
+  --color-paper: var(--paper);
+  --color-portal: var(--portal);
+
+  --color-background: var(--zinc-50);
+  --color-foreground: var(--zinc-950);
+  --color-card: var(--white);
+  --color-card-foreground: var(--zinc-950);
+  --color-muted: var(--zinc-100);
+  --color-muted-foreground: var(--zinc-500);
+  --color-border: var(--zinc-200);
+  --color-input: var(--zinc-200);
+  --color-ring: var(--zinc-950);
+
+  --color-primary: var(--zinc-950);
+  --color-primary-foreground: var(--zinc-50);
+  --color-secondary: var(--zinc-100);
+  --color-secondary-foreground: var(--zinc-900);
+  --color-accent: var(--zinc-100);
+  --color-accent-foreground: var(--zinc-950);
+  --color-destructive: var(--red-600);
+  --color-destructive-foreground: var(--white);
+  --color-success: var(--green-600);
+  --color-success-foreground: var(--white);
 
   --radius-lg: 0.625rem;
   --radius-md: 0.5rem;
@@ -44,29 +75,29 @@
 }
 
 .dark {
-  --color-background: #09090b;
-  --color-foreground: #fafafa;
-  --color-card: #111113;
-  --color-card-foreground: #fafafa;
-  --color-muted: #1c1c1f;
-  --color-muted-foreground: #a1a1aa;
-  --color-border: #27272a;
-  --color-input: #27272a;
-  --color-ring: #fafafa;
+  --color-background: var(--zinc-950);
+  --color-foreground: var(--zinc-50);
+  --color-card: oklch(18% 0.006 285);
+  --color-card-foreground: var(--zinc-50);
+  --color-muted: oklch(25.5% 0.006 286);
+  --color-muted-foreground: var(--zinc-400);
+  --color-border: var(--zinc-800);
+  --color-input: var(--zinc-800);
+  --color-ring: var(--zinc-50);
 
-  --color-primary: #fafafa;
-  --color-primary-foreground: #09090b;
-  --color-secondary: #1c1c1f;
-  --color-secondary-foreground: #fafafa;
-  --color-accent: #1c1c1f;
-  --color-accent-foreground: #fafafa;
-  --color-destructive: #ef4444;
-  --color-destructive-foreground: #ffffff;
-  --color-success: #22c55e;
-  --color-success-foreground: #09090b;
+  --color-primary: var(--zinc-50);
+  --color-primary-foreground: var(--zinc-950);
+  --color-secondary: oklch(25.5% 0.006 286);
+  --color-secondary-foreground: var(--zinc-50);
+  --color-accent: oklch(25.5% 0.006 286);
+  --color-accent-foreground: var(--zinc-50);
+  --color-destructive: var(--red-500);
+  --color-destructive-foreground: var(--white);
+  --color-success: var(--green-500);
+  --color-success-foreground: var(--zinc-950);
 
-  --color-signal: #4d63ff;
-  --color-signal-soft: #4d63ff14;
+  --color-signal: var(--signal-400);
+  --color-signal-soft: color-mix(in oklab, var(--signal-400) 8%, transparent);
 }
 
 @layer base {
