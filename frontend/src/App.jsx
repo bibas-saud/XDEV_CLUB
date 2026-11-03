@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
@@ -7,28 +8,28 @@ import { ProtectedRoute, PublicOnlyRoute } from "@/components/route-guards";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { SiteLayout } from "@/layouts/SiteLayout";
 
-// Public site
+// Public site — the landing experience stays in the first bundle
 import Home from "@/pages/site/Home";
 import Story from "@/pages/site/Story";
 import Team from "@/pages/site/Team";
 import EventsPage from "@/pages/site/EventsPage";
-import EventShowcase from "@/pages/site/EventShowcase";
 import SiteNotFound from "@/pages/site/SiteNotFound";
 
-// Admin console
-import Login from "@/pages/Login";
-import Dashboard from "@/pages/Dashboard";
-import Members from "@/pages/Members";
-import MemberDetail from "@/pages/MemberDetail";
-import Events from "@/pages/Events";
-import EventDetail from "@/pages/EventDetail";
-import EventAttendance from "@/pages/EventAttendance";
-import Security from "@/pages/Security";
-import Notifications from "@/pages/Notifications";
-import TransferAccept from "@/pages/TransferAccept";
-import PublicCheckIn from "@/pages/PublicCheckIn";
-import PublicMember from "@/pages/PublicMember";
-import NotFound from "@/pages/NotFound";
+// Detail + outside-console flows load on demand
+const EventShowcase = lazy(() => import("@/pages/site/EventShowcase"));
+const Login = lazy(() => import("@/pages/Login"));
+const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const Members = lazy(() => import("@/pages/Members"));
+const MemberDetail = lazy(() => import("@/pages/MemberDetail"));
+const Events = lazy(() => import("@/pages/Events"));
+const EventDetail = lazy(() => import("@/pages/EventDetail"));
+const EventAttendance = lazy(() => import("@/pages/EventAttendance"));
+const Security = lazy(() => import("@/pages/Security"));
+const Notifications = lazy(() => import("@/pages/Notifications"));
+const TransferAccept = lazy(() => import("@/pages/TransferAccept"));
+const PublicCheckIn = lazy(() => import("@/pages/PublicCheckIn"));
+const PublicMember = lazy(() => import("@/pages/PublicMember"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,6 +46,19 @@ function LegacyEventRedirect() {
   return <Navigate to={`/events/${id}`} replace />;
 }
 
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      className="grid min-h-svh place-items-center bg-background"
+    >
+      <p className="animate-pulse font-mono text-[11px] tracking-[0.3em] text-muted-foreground uppercase">
+        Loading
+      </p>
+    </div>
+  );
+}
+
 export default function App() {
   const { theme } = useTheme();
 
@@ -52,6 +66,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
             {/* ── Public website ─────────────────────────────────── */}
             <Route element={<SiteLayout />}>
@@ -102,6 +117,7 @@ export default function App() {
             </Route>
           </Routes>
           <Toaster position="top-right" richColors closeButton theme={theme} />
+        </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>
