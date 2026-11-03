@@ -42,7 +42,7 @@ export default function Story() {
       </section>
 
       {/* Values — hairline cell grid */}
-      <section className="border-y border-border bg-paper py-24 sm:py-28 dark:bg-[#0c0d10]">
+      <section className="border-y border-border bg-paper py-24 sm:py-28 dark:bg-portal-card">
         <div className="mx-auto max-w-[110rem] px-5 sm:px-8">
           <Reveal>
             <div className="flex items-baseline gap-5">

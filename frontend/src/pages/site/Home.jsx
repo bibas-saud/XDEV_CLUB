@@ -203,27 +203,25 @@ function Manifesto() {
       <section
         ref={ref}
         data-snap="manifesto"
-        className="relative z-10 flex h-[260vh] items-center justify-center border-t border-border bg-background border-b"
+        className="relative z-10 flex min-h-svh items-center border-y border-border bg-background"
       >
-        <div className="sticky top-0 flex h-screen items-center px-5 sm:px-8">
-          <div className="mx-auto w-full max-w-6xl">
-            <p className="mb-10 font-mono text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
-              {manifesto.label}
-            </p>
-            <p className="display-tight text-[clamp(2.1rem,5.6vw,4.9rem)] leading-[1.04]">
-              {manifesto.lines.map((line, li) => (
-                <span
-                  key={li}
-                  className={cn(
-                    "block",
-                    LINE_INDENTS[li % LINE_INDENTS.length],
-                  )}
-                >
-                  {line}
-                </span>
-              ))}
-            </p>
-          </div>
+        <div className="mx-auto w-full max-w-6xl px-5 py-24 sm:px-8">
+          <p className="mb-10 font-mono text-[11px] tracking-[0.24em] text-muted-foreground uppercase">
+            {manifesto.label}
+          </p>
+          <p className="display-tight text-[clamp(2.1rem,5.6vw,4.9rem)] leading-[1.04]">
+            {manifesto.lines.map((line, li) => (
+              <span
+                key={li}
+                className={cn(
+                  "block",
+                  LINE_INDENTS[li % LINE_INDENTS.length],
+                )}
+              >
+                {line}
+              </span>
+            ))}
+          </p>
         </div>
       </section>
     );
@@ -233,7 +231,7 @@ function Manifesto() {
     <section
       ref={ref}
       data-snap="manifesto"
-      className="grain relative z-10 flex h-[260vh] items-center justify-center overflow-hidden border-t border-border bg-background border-b"
+      className="grain relative z-10 flex h-[180vh] items-center justify-center overflow-hidden border-t border-border bg-background border-b"
     >
       {/* ghost backdrop type drifting against the scroll */}
       <motion.div
@@ -326,19 +324,24 @@ function LivePulse() {
   const upcoming = usePublicEvents("upcoming");
   const past = usePublicEvents("past", 1);
 
+  /* null while loading or on error — never fake a zero the club didn't earn */
   const stats = [
-    { value: members.data?.length ?? 0, label: "Active builders" },
-    { value: past.data?.total ?? 0, label: "Events shipped" },
-    { value: upcoming.data?.total ?? 0, label: "Events upcoming" },
+    { value: members.data?.length ?? null, label: "Active builders" },
+    { value: past.data?.total ?? null, label: "Events shipped" },
+    { value: upcoming.data?.total ?? null, label: "Events upcoming" },
   ];
 
   return (
-    <section className="border-y border-border bg-paper dark:bg-[#0c0d10]">
+    <section className="border-y border-border bg-paper dark:bg-portal-card">
       <div className="mx-auto grid max-w-[110rem] grid-cols-1 divide-y divide-border px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8">
         {stats.map((stat) => (
           <div key={stat.label} className="px-2 py-14 text-center sm:py-20">
             <p className="display text-6xl tabular-nums sm:text-7xl">
-              <CountUp value={stat.value} />
+              {stat.value == null ? (
+                <span className="text-muted-foreground/40">—</span>
+              ) : (
+                <CountUp value={stat.value} />
+              )}
             </p>
             <p className="mt-3 font-mono text-[10px] tracking-[0.24em] text-muted-foreground uppercase">
               {stat.label}
@@ -355,7 +358,7 @@ function LivePulse() {
 /* ------------------------------------------------------------------ */
 
 function EventsTeaser() {
-  const { data, isLoading } = usePublicEvents("upcoming", 4);
+  const { data, isLoading, isError, refetch } = usePublicEvents("upcoming", 4);
   const events = data?.items ?? [];
 
   return (
@@ -383,6 +386,22 @@ function EventsTeaser() {
             {[...Array(3)].map((_, i) => (
               <div key={i} className="h-16 animate-pulse border-b border-border bg-muted/50" />
             ))}
+          </div>
+        ) : isError ? (
+          <div className="border border-dashed border-border p-14 text-center">
+            <p className="display-tight text-2xl text-muted-foreground">
+              The calendar couldn't load just now.
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              We reach straight into the club's backend — it may be waking up.
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="mt-6 inline-flex items-center gap-2 border border-border px-6 py-3 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase transition-colors hover:border-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Try again
+            </button>
           </div>
         ) : events.length ? (
           <EventIndexList events={events} />
@@ -431,7 +450,7 @@ function MemberChip({ member }) {
 }
 
 function TeamTeaser() {
-  const { data } = useActiveMembers();
+  const { data, isLoading, isError, refetch } = useActiveMembers();
   const members = data ?? [];
   const half = Math.ceil(members.length / 2);
   const rowA = members.slice(0, half);
@@ -446,7 +465,24 @@ function TeamTeaser() {
         align="center"
       />
       <div className="mt-14 space-y-4">
-        {members.length ? (
+        {isLoading ? (
+          <p className="pt-6 text-center font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
+            Roster loading…
+          </p>
+        ) : isError ? (
+          <div className="text-center">
+            <p className="font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
+              The roster couldn't load just now.
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="mt-6 inline-flex items-center gap-2 border border-border px-6 py-3 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase transition-colors hover:border-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Try again
+            </button>
+          </div>
+        ) : members.length ? (
           <>
             <Marquee duration={46}>
               {rowA.map((m) => (
@@ -461,7 +497,7 @@ function TeamTeaser() {
           </>
         ) : (
           <p className="pt-6 text-center font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
-            Roster loading…
+            The roster is being written.
           </p>
         )}
       </div>
