@@ -74,7 +74,7 @@ export function SiteNav() {
                 end={link.to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "px-4 py-3 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-200 sm:px-0",
+                    "px-4 py-3 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-200",
                     isActive
                       ? "text-signal"
                       : "text-muted-foreground hover:text-foreground"
@@ -84,14 +84,14 @@ export function SiteNav() {
                 {link.label}
               </NavLink>
             ))}
-            <span aria-hidden="true" className="mx-2 h-4 w-px bg-border sm:mx-4" />
+            <span aria-hidden="true" className="mx-2 h-4 w-px bg-border" />
             <a
               href="/admin/login"
-              className="px-4 py-3 font-mono text-[11px] tracking-[0.2em] text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground sm:px-0"
+              className="px-4 py-3 font-mono text-[11px] tracking-[0.2em] text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground"
             >
               Admin
             </a>
-            <ThemeToggle className="sm:px-0" />
+            <ThemeToggle />
           </div>
 
           {/* Mobile — Radix dialog: focus trap, Escape, scroll lock, ARIA */}
