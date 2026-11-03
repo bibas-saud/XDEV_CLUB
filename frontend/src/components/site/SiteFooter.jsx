@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUp } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { useLenis } from "@/layouts/SiteLayout";
+import { useLenis } from "@/hooks/lenis";
 import { footerNote } from "@/features/public/content";
 
 function LocalTime() {

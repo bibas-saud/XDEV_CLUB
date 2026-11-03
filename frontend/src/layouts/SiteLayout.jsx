@@ -1,23 +1,16 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Lenis from "lenis";
-import { useReducedMotion } from "motion/react";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useScrollSnap } from "@/hooks/useScrollSnap";
+import { LenisContext } from "@/hooks/lenis";
 import {
   CustomCursor,
   ScrollProgressBar,
   EASE_EXPO,
 } from "@/components/site/motion";
-
-const LenisContext = createContext(null);
-
-/** Access the shared Lenis instance (null when reduced motion is on). */
-export function useLenis() {
-  return useContext(LenisContext);
-}
 
 /**
  * Public site shell: buttery smooth scrolling (Lenis), a glass navbar,
