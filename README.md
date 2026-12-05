@@ -268,6 +268,12 @@ Add these on the backend service when needed:
 
 If you rename either Render service, update these values and redeploy.
 
+### SEO and security headers
+
+The static site ships `robots.txt`, `sitemap.xml`, a 1280×720 Open Graph image, app icons, and a manifest with the correct `application/manifest+json` content type. `render.yaml` also sets `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, and HSTS headers on every route.
+
+The HTML includes Organization/WebSite structured data, and event detail pages add Event structured data at runtime.
+
 ### Auto-deploy
 
 Both services auto-deploy on every push to `master`. Pushing a README-only change therefore rebuilds both services, which is harmless but takes a few minutes.

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
@@ -418,6 +418,60 @@ export default function EventShowcase() {
     image: event?.cover_image_url,
     noindex: !isLoading && !event,
   });
+
+  useEffect(() => {
+    if (!event) return;
+    const scriptId = "event-structured-data";
+    document.getElementById(scriptId)?.remove();
+
+    const timezone = "+05:45"; // Nepal local time
+    const start = event.start_time
+      ? `${event.event_date}T${event.start_time}${timezone}`
+      : event.event_date;
+    const end = event.end_time
+      ? `${event.event_date}T${event.end_time}${timezone}`
+      : undefined;
+
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.id = scriptId;
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: event.name,
+      description: event.description || `${event.name} at XDEV Club.`,
+      startDate: start,
+      endDate: end,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: {
+        "@type": "Place",
+        name: event.venue,
+        address: event.venue,
+      },
+      image:
+        event.cover_image_url ||
+        event.photos?.[0] ||
+        "https://xdev-club.onrender.com/og.png",
+      organizer: {
+        "@type": "Organization",
+        name: "XDEV Club",
+        url: "https://xdev-club.onrender.com/",
+      },
+      offers: {
+        "@type": "Offer",
+        price: event.is_free ? 0 : Number(event.fee_amount || 0),
+        priceCurrency: event.currency || "INR",
+        availability:
+          event.status === "past" || event.spots_left <= 0
+            ? "https://schema.org/SoldOut"
+            : "https://schema.org/InStock",
+        url: `https://xdev-club.onrender.com/events/${id}`,
+      },
+    });
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, [event, id]);
 
   if (isError || (!isLoading && !event)) {
     return (
