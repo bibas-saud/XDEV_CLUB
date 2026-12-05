@@ -160,6 +160,7 @@ export function SiteNav() {
                   <DialogPrimitive.Content
                     asChild
                     forceMount
+                    aria-modal="true"
                     className="fixed inset-0 z-[60] bg-background md:hidden"
                     onOpenAutoFocus={(e) => {
                       e.preventDefault();

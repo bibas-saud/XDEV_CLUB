@@ -59,11 +59,13 @@ export function Reveal({
   duration = 0.8,
   className,
   once = true,
+  as = "div",
   ...rest
 }) {
   const reduced = useSiteReducedMotion();
+  const MotionTag = motion[as] ?? motion.div;
   return (
-    <motion.div
+    <MotionTag
       className={className}
       initial={reduced ? { opacity: 0 } : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -75,7 +77,7 @@ export function Reveal({
       {...rest}
     >
       {children}
-    </motion.div>
+    </MotionTag>
   );
 }
 

@@ -15,8 +15,8 @@
   /* ── Primitives (OKLCH) ─────────────────────────────────────────── */
 
   /* Brand — surgical cobalt signal (movement, indices, focus), never body text */
-  --signal-500: oklch(52% 0.26 266);
-  --signal-400: oklch(57% 0.24 271);
+  --signal-500: oklch(48% 0.26 266);
+  --signal-400: oklch(64% 0.23 271);
 
   /* Paper — warm off-white for editorial bands */
   --paper: oklch(96.4% 0.003 100);
@@ -30,7 +30,7 @@
   --zinc-100: oklch(96.7% 0.001 286.375);
   --zinc-200: oklch(92% 0.004 286.32);
   --zinc-400: oklch(70.5% 0.015 286.067);
-  --zinc-500: oklch(55.2% 0.016 285.938);
+  --zinc-500: oklch(50% 0.016 285.938);
   --zinc-800: oklch(27.4% 0.006 286.033);
   --zinc-900: oklch(21% 0.006 285.885);
   --zinc-950: oklch(14.1% 0.005 285.823);
@@ -47,6 +47,7 @@
   --color-signal-soft: color-mix(in oklab, var(--signal-500) 8%, transparent);
   --color-paper: var(--paper);
   --color-portal: var(--portal);
+  --color-portal-card: var(--portal-card);
 
   --color-background: var(--zinc-50);
   --color-foreground: var(--zinc-950);
@@ -338,6 +339,10 @@
   }
   .animate-bar-grow {
     animation: bar-grow 400ms var(--ease-out-quart) both;
+  }
+
+  .footer-wordmark::before {
+    content: "XDEV";
   }
 
   /* Card lift — desktop pointers only (touch taps trigger false hovers). */

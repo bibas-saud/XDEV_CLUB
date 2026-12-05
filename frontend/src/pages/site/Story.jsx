@@ -88,20 +88,23 @@ export default function Story() {
         </Reveal>
         <ol className="mt-14 border-t border-border">
           {story.join.steps.map((step, i) => (
-            <Reveal key={step.title} delay={i * 0.08}>
-              <li className="group grid grid-cols-[auto_1fr] items-start gap-x-6 border-b border-border py-8 transition-colors duration-300 hover:bg-foreground/[0.03] sm:gap-x-10 sm:py-10 dark:hover:bg-white/[0.03]">
-                <span className="display-tight pt-1 text-2xl text-signal tabular-nums sm:text-3xl">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="display-tight text-xl tracking-tight uppercase sm:text-2xl">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    {step.body}
-                  </p>
-                </div>
-              </li>
+            <Reveal
+              as="li"
+              key={step.title}
+              delay={i * 0.08}
+              className="group grid grid-cols-[auto_1fr] items-start gap-x-6 border-b border-border py-8 transition-colors duration-300 hover:bg-foreground/[0.03] sm:gap-x-10 sm:py-10 dark:hover:bg-white/[0.03]"
+            >
+              <span className="display-tight pt-1 text-2xl text-signal tabular-nums sm:text-3xl">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3 className="display-tight text-xl tracking-tight uppercase sm:text-2xl">
+                  {step.title}
+                </h3>
+                <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {step.body}
+                </p>
+              </div>
             </Reveal>
           ))}
         </ol>

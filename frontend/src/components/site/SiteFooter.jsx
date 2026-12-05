@@ -90,9 +90,7 @@ export function SiteFooter() {
 
         {/* Monumental wordmark */}
         <div aria-hidden="true" className="select-none overflow-hidden border-t border-border pt-6">
-          <p className="display translate-y-[0.12em] text-center text-[19vw] leading-none tracking-tighter text-foreground/[0.07]">
-            XDEV
-          </p>
+          <div className="footer-wordmark display translate-y-[0.12em] text-center text-[19vw] leading-none tracking-tighter text-foreground/[0.07]" />
         </div>
 
         <div className="flex flex-col items-start justify-between gap-3 border-t border-border py-5 sm:flex-row sm:items-center">
