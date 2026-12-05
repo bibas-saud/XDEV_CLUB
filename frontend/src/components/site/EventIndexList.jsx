@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
@@ -14,6 +14,10 @@ import { cn } from "@/utils/cn";
 export function EventIndexList({ events, className }) {
   const reduced = useSiteReducedMotion();
   const [active, setActive] = useState(null);
+  const [loadedSrc, setLoadedSrc] = useState(null);
+  const activeEvent = active !== null ? events[active] : null;
+  const previewSrc =
+    activeEvent?.cover_image_url || activeEvent?.photos?.[0] || null;
   const containerRef = useRef(null);
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -26,6 +30,28 @@ export function EventIndexList({ events, className }) {
     mx.set(e.clientX - rect.left);
     my.set(e.clientY - rect.top);
   }
+
+  // Warm the covers while the page sits still so the hover preview is
+  // instant instead of showing a blank/loading plate.
+  useEffect(() => {
+    const urls = events
+      .map((event) => event.cover_image_url || event.photos?.[0])
+      .filter(Boolean)
+      .slice(0, 8);
+    const images = urls.map((src) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src;
+      return img;
+    });
+    return () => {
+      images.forEach((img) => {
+        img.src = "";
+      });
+    };
+  }, [events]);
+
+
 
   return (
     <div
@@ -47,16 +73,35 @@ export function EventIndexList({ events, className }) {
               rotate: active !== null ? -3 : 0,
             }}
             transition={{ duration: 0.3, ease: [0.19, 1, 0.22, 1] }}
-            className="h-44 w-72 -translate-x-1/2 -translate-y-[112%] overflow-hidden border border-border bg-muted shadow-2xl"
+            className="relative h-44 w-72 -translate-x-1/2 -translate-y-[112%] overflow-hidden border border-border bg-[#09090b] shadow-2xl"
           >
-            {active !== null && events[active]?.cover_image_url && (
-              <img
-                src={events[active].cover_image_url}
-                alt=""
-                width="288"
-                height="176"
-                className="h-full w-full object-cover"
-              />
+            {activeEvent && (
+              <>
+                {previewSrc && (
+                  <img
+                    src={previewSrc}
+                    alt=""
+                    width="288"
+                    height="176"
+                    decoding="async"
+                    onLoad={() => setLoadedSrc(previewSrc)}
+                    className={cn(
+                      "h-full w-full object-cover transition-opacity duration-300",
+                      loadedSrc === previewSrc ? "opacity-100" : "opacity-0"
+                    )}
+                  />
+                )}
+                {(!previewSrc || loadedSrc !== previewSrc) && (
+                  <div className="absolute inset-0 flex flex-col justify-between p-5">
+                    <span className="font-mono text-[9px] tracking-[0.22em] text-signal uppercase">
+                      {activeEvent.type || "event"}
+                    </span>
+                    <span className="display-tight line-clamp-2 text-xl leading-tight text-white">
+                      {activeEvent.name}
+                    </span>
+                  </div>
+                )}
+              </>
             )}
           </motion.div>
         </motion.div>
