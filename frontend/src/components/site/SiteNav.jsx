@@ -1,11 +1,13 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useTheme } from "@/hooks/useTheme";
 import { useLenis } from "@/hooks/lenis";
+import { useMotionMode } from "@/hooks/motionPreference";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 import { cn } from "@/utils/cn";
 
 const LINKS = [
@@ -33,9 +35,37 @@ function ThemeToggle({ className }) {
   );
 }
 
+/* Escape hatch for OS-level "prefers-reduced-motion": when the system
+   strips animation, users can still ask the site for full motion
+   (Windows sets this flag during setup; it isn't always deliberate).
+   Hidden entirely when the OS doesn't reduce. */
+function MotionToggle({ className }) {
+  const { override, osReduced, setOverride } = useMotionMode();
+  if (!osReduced) return null;
+  const forced = override === "full";
+  return (
+    <button
+      type="button"
+      onClick={() => setOverride(forced ? "auto" : "full")}
+      aria-pressed={forced}
+      aria-label={
+        forced
+          ? "Follow the system's reduced-motion setting again"
+          : "Force site animations on"
+      }
+      className={cn(
+        "min-h-11 px-3 font-mono text-[11px] tracking-[0.2em] text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        className
+      )}
+    >
+      {forced ? "Static" : "Motion"}
+    </button>
+  );
+}
+
 export function SiteNav() {
   const [open, setOpen] = useState(false);
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const lenisRef = useLenis();
   const firstLinkRef = useRef(null);
 
@@ -91,6 +121,7 @@ export function SiteNav() {
             >
               Admin
             </a>
+            <MotionToggle />
             <ThemeToggle />
           </div>
 
@@ -182,7 +213,10 @@ export function SiteNav() {
                         <span className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
                           XDEV — Build what's next
                         </span>
-                        <ThemeToggle />
+                        <div className="flex items-center">
+                          <MotionToggle />
+                          <ThemeToggle />
+                        </div>
                       </div>
                     </motion.div>
                   </DialogPrimitive.Content>

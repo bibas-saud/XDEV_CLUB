@@ -1,13 +1,5 @@
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useSpring,
-  useReducedMotion,
-  useInView,
-  useMotionValue,
-  animate,
-} from "motion/react";
+import { motion, useScroll, useTransform, useSpring, useInView, useMotionValue, animate } from "motion/react";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
 import { SCENE } from "@/hooks/scene";
@@ -40,7 +32,7 @@ export function ScrubStaggerItem({
   window: windowRange = [SCENE.enterAt, SCENE.settleBy],
   ...rest
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const slot = (windowRange[1] - windowRange[0]) / Math.max(total, 1);
   const start = windowRange[0] + index * slot;
   const end = Math.min(start + slot * 0.85, windowRange[1] + slot * 0.35);
@@ -69,7 +61,7 @@ export function Reveal({
   once = true,
   ...rest
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   return (
     <motion.div
       className={className}
@@ -109,7 +101,7 @@ export function Stagger({ children, gap = 0.09, delay = 0, className, ...rest })
 }
 
 export function StaggerItem({ children, y = 26, className, ...rest }) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   return (
     <motion.div
       className={className}
@@ -139,7 +131,7 @@ export function StaggerItem({ children, y = 26, className, ...rest }) {
 /* ------------------------------------------------------------------ */
 
 function ScrubWord({ progress, start, end, word, highlight, isLast }) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const y = useTransform(progress, [start, end], ["115%", "0%"]);
   const opacity = useTransform(progress, [start, end], [0, 1]);
   return (
@@ -169,7 +161,7 @@ export function SplitWords({
   progress,
   window: windowRange = [SCENE.enterAt, SCENE.settleBy],
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const words = String(text).split(" ");
   const highlights = new Set(highlightWords.map((w) => w.toLowerCase()));
 
@@ -254,7 +246,7 @@ export function SplitWords({
 /* ------------------------------------------------------------------ */
 export function Parallax({ children, speed = 0.12, className, ...rest }) {
   const ref = useRef(null);
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
@@ -275,7 +267,7 @@ export function Parallax({ children, speed = 0.12, className, ...rest }) {
 /* ------------------------------------------------------------------ */
 export function Magnetic({ children, strength = 0.22, className, ...rest }) {
   const ref = useRef(null);
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const x = useMotionValue(0);
   const yv = useMotionValue(0);
   const sx = useSpring(x, { duration: 0.5, bounce: 0.2 });
@@ -311,7 +303,7 @@ export function Magnetic({ children, strength = 0.22, className, ...rest }) {
 /* ------------------------------------------------------------------ */
 export function TiltCard({ children, max = 5, className, ...rest }) {
   const ref = useRef(null);
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
   const srx = useSpring(rx, { stiffness: 160, damping: 18 });
@@ -355,7 +347,7 @@ export function TiltCard({ children, max = 5, className, ...rest }) {
 export function CountUp({ value, duration = 1.6, className, suffix = "" }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const [display, setDisplay] = useState(reduced ? value : 0);
 
   useEffect(() => {
@@ -417,7 +409,7 @@ export function ImageReveal({
   delay = 0,
   ...rest
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   return (
     <div className={cn("relative overflow-hidden", className)} {...rest}>
       <motion.img
@@ -452,7 +444,7 @@ export function ImageReveal({
 /* Fine pointers only; the native cursor hides while it is active.     */
 /* ------------------------------------------------------------------ */
 export function CustomCursor() {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const [enabled, setEnabled] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -525,7 +517,7 @@ export function CustomCursor() {
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 24 });
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   if (reduced) return null;
   return (
     <motion.div

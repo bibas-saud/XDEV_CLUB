@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion, useTransform } from "motion/react";
+import { motion, useTransform } from "motion/react";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { SectionHeader } from "@/components/site/SectionHeader";
 import { EventIndexList } from "@/components/site/EventIndexList";
@@ -162,7 +163,7 @@ function RevealWord({ children, progress, start, end }) {
 
 function Manifesto() {
   const ref = useRef(null);
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   /* one damped progress drives the pin: words, hairline and ghost type
      all share the same physical motion (scrub semantics, Motion stack) */
   const progress = useSceneProgress(ref, { offset: ["start start", "end end"] });

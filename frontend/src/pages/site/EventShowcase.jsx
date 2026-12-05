@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -32,7 +33,6 @@ import {
   Stagger,
   StaggerItem,
 } from "@/components/site/motion";
-import { useReducedMotion } from "motion/react";
 import { cn } from "@/utils/cn";
 
 /* ------------------------------------------------------------------ */
@@ -45,7 +45,7 @@ function RegisterDialog({ event, open, onOpenChange }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [registered, setRegistered] = useState(null);
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
 
   const mutation = useMutation({
     mutationFn: (payload) => registerParticipantPublic(event.id, payload),
@@ -274,7 +274,7 @@ function RegisterDialog({ event, open, onOpenChange }) {
 /* ------------------------------------------------------------------ */
 
 function Lightbox({ photos, index, onClose, onChange }) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const open = index !== -1;
   const step = (delta) =>
     onChange(Math.min(Math.max(index + delta, 0), photos.length - 1));
@@ -406,7 +406,7 @@ export default function EventShowcase() {
   const { data: event, isLoading, isError } = usePublicEvent(id);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(-1);
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
 
   if (isError || (!isLoading && !event)) {
     return (

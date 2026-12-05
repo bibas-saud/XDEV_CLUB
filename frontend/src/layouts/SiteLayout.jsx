@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 import Lenis from "lenis";
 import { SiteNav } from "@/components/site/SiteNav";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -17,7 +18,7 @@ import {
  */
 export function SiteLayout() {
   const location = useLocation();
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const lenisRef = useRef(null);
 
   useEffect(() => {

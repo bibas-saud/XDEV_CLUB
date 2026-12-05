@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { useTheme } from "@/hooks/useTheme";
+import { MotionModeProvider } from "@/hooks/motionPreference";
 import { AuthProvider } from "@/context/AuthContext";
 import { ProtectedRoute, PublicOnlyRoute } from "@/components/route-guards";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
@@ -64,8 +65,9 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
+      <MotionModeProvider>
+        <AuthProvider>
+          <BrowserRouter>
           <Suspense fallback={<RouteFallback />}>
           <Routes>
             {/* ── Public website ─────────────────────────────────── */}
@@ -116,10 +118,11 @@ export default function App() {
               </Route>
             </Route>
           </Routes>
-          <Toaster position="top-right" richColors closeButton theme={theme} />
-        </Suspense>
-        </BrowserRouter>
-      </AuthProvider>
+            <Toaster position="top-right" richColors closeButton theme={theme} />
+          </Suspense>
+          </BrowserRouter>
+        </AuthProvider>
+      </MotionModeProvider>
     </QueryClientProvider>
   );
 }

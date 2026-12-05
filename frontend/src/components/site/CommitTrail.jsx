@@ -1,4 +1,5 @@
-import { motion, useScroll, useSpring, useReducedMotion } from "motion/react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 import { useRef } from "react";
 import { cn } from "@/utils/cn";
 import { Reveal } from "./motion";
@@ -10,7 +11,7 @@ import { Reveal } from "./motion";
  */
 export function CommitTrail({ steps = [], className }) {
   const ref = useRef(null);
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 72%", "end 65%"],

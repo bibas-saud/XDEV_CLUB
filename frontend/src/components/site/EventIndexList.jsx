@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 import { ArrowUpRight } from "lucide-react";
 import { formatDate, formatFee } from "@/utils/format";
 import { cn } from "@/utils/cn";
@@ -11,7 +12,7 @@ import { cn } from "@/utils/cn";
  * Desktop gets the preview; mobile gets clean stacked rows.
  */
 export function EventIndexList({ events, className }) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const [active, setActive] = useState(null);
   const containerRef = useRef(null);
   const mx = useMotionValue(0);

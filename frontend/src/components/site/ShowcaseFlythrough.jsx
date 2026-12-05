@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import whiteLogo from "@/assets/small-white-logo.png";
 import { site, showcase, hero } from "@/features/public/content";
 import { showcaseItems } from "@/features/public/showcase";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 import { cn } from "@/utils/cn";
 
 /* ------------------------------------------------------------------ */
@@ -31,7 +32,7 @@ const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#*/—";
 /* ------------------------------------------------------------------ */
 
 function useScramble(text) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const [out, setOut] = useState(text);
   const prevRef = useRef(text);
 
@@ -230,7 +231,7 @@ function StaticReel({ items }) {
 /* ------------------------------------------------------------------ */
 
 export default function ShowcaseFlythrough() {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
 
   const sectionRef = useRef(null);
   const stageRef = useRef(null);

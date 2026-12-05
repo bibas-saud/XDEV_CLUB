@@ -208,7 +208,7 @@
     animation-play-state: paused;
   }
   @media (prefers-reduced-motion: reduce) {
-    .marquee-track {
+    html:not([data-motion="full"]) .marquee-track {
       animation: none;
     }
   }
@@ -394,11 +394,13 @@
   to { transform: translateX(-50%); }
 }
 
-/* Accessibility: honour the system reduced-motion preference everywhere. */
+/* Accessibility: honour the system reduced-motion preference everywhere.
+   An explicit in-site override (html[data-motion="full"], set by the nav's
+   Motion toggle) opts the user back into full motion. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) ::before,
+  html:not([data-motion="full"]) ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

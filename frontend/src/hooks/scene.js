@@ -1,4 +1,5 @@
-import { useReducedMotion, useScroll, useSpring } from "motion/react";
+import { useScroll, useSpring } from "motion/react";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 
 /**
  * Scene progress — the project's one scrub primitive.
@@ -19,7 +20,7 @@ export function useSceneProgress(
     mass = 0.4,
   } = {},
 ) {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset });
   return useSpring(scrollYProgress, {
     stiffness: reduced ? 600 : stiffness,

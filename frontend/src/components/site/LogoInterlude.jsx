@@ -1,11 +1,6 @@
 import { useRef } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { useSiteReducedMotion } from "@/hooks/useSiteReducedMotion";
 import largeBlackLogo from "@/assets/large-black-logo.png";
 
 /* ------------------------------------------------------------------ */
@@ -20,7 +15,7 @@ const ENTER_END = 0.14;
 const HOLD_HEIGHT = "260vh";
 
 export default function LogoInterlude() {
-  const reduced = useReducedMotion();
+  const reduced = useSiteReducedMotion();
   const sectionRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
