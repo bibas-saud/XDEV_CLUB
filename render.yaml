@@ -1,0 +1,91 @@
+# Render Blueprint — XDEV Club
+#
+# Two services:
+#   • xdev-club-api — FastAPI backend (Python)
+#   • xdev-club     — Vite/React static site
+#
+# Secrets are marked `sync: false`, so Render prompts for them on first
+# blueprint sync instead of committing them to Git.
+#
+# The backend uses the Supabase pooler URL (IPv4) rather than the direct
+# db.<ref>.supabase.co host (IPv6-only), because Render does not provide
+# IPv6 egress on free instances.
+
+previews:
+  generation: off
+
+services:
+  - type: web
+    name: xdev-club-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.17
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: JWT_EXPIRES_MINUTES
+        value: 1440
+      - key: CORS_ORIGINS
+        value: '["https://xdev-club.onrender.com"]'
+      - key: SUPABASE_PROJECT_URL
+        value: https://qjpfexxgszsvtiveoacp.supabase.co
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_PHOTOS_BUCKET
+        value: members
+      - key: SUPABASE_ID_CARDS_BUCKET
+        value: id-cards
+      - key: SUPABASE_EVENTS_BUCKET
+        value: events
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: FRONTEND_BASE_URL
+        value: https://xdev-club.onrender.com
+      - key: INVITE_EXPIRY_HOURS
+        value: 48
+      - key: REGISTRATION_RATE_LIMIT_PER_MIN
+        value: 10
+      - key: REMINDERS_ENABLED
+        value: true
+      - key: REMINDER_INTERVAL_SECONDS
+        value: 300
+
+  - type: web
+    name: xdev-club
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: commit
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: VITE_API_URL
+        value: https://xdev-club-api.onrender.com
