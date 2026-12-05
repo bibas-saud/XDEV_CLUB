@@ -139,11 +139,11 @@ Open `http://localhost:5173`.
 The landing carousel auto-loads files from `frontend/src/assets/showcase/`:
 
 ```text
-01hackathon.jpg
-02cats.jpg
+01hackathon.webp
+02cats.webp
 03video.mp4
 ...
-12woman.jpg
+12woman.webp
 ```
 
 Add a new image or video with a numeric prefix and it appears automatically. Titles come from the filename, with optional overrides in `frontend/src/features/public/content.js` (`showcaseTitles`).

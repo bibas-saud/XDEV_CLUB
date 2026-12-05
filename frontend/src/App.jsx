@@ -11,12 +11,13 @@ import { SiteLayout } from "@/layouts/SiteLayout";
 
 // Public site — the landing experience stays in the first bundle
 import Home from "@/pages/site/Home";
-import Story from "@/pages/site/Story";
-import Team from "@/pages/site/Team";
-import EventsPage from "@/pages/site/EventsPage";
 import SiteNotFound from "@/pages/site/SiteNotFound";
 
-// Detail + outside-console flows load on demand
+// Secondary public routes and detail flows load on demand so the
+// landing bundle stays focused on the carousel and its motion layer.
+const Story = lazy(() => import("@/pages/site/Story"));
+const Team = lazy(() => import("@/pages/site/Team"));
+const EventsPage = lazy(() => import("@/pages/site/EventsPage"));
 const EventShowcase = lazy(() => import("@/pages/site/EventShowcase"));
 const Login = lazy(() => import("@/pages/Login"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
