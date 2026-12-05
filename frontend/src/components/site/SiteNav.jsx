@@ -58,7 +58,7 @@ function MotionToggle({ className }) {
         className
       )}
     >
-      {forced ? "Static" : "Motion"}
+      {forced ? "Motion: On" : "Motion: Off"}
     </button>
   );
 }

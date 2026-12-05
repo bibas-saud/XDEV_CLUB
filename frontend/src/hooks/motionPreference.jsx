@@ -15,8 +15,8 @@ import { MotionConfig } from "motion/react";
  * some browsers ship "reduce effects" toggles, remote-desktop tools
  * force it) — so a user who explicitly asks for motion gets it.
  *
- *   auto  → respect the OS (default, accessible)
- *   full  → force every animation on, regardless of the OS flag
+ *   full  → force every animation on (site default; keeps the landing reel)
+ *   auto  → respect the OS; the nav's Static button writes this explicitly
  *
  * The choice persists in localStorage and is mirrored twice:
  *   • as `data-motion="full"` on <html> (CSS @media blocks consult it)
@@ -24,16 +24,19 @@ import { MotionConfig } from "motion/react";
  *     this — every useReducedMotion() caller flips live)
  */
 
-const STORAGE_KEY = "xdev-motion";
+const STORAGE_KEY = "xdev-motion-v2";
 const OVERRIDE_EVENT = "xdev-motion-override";
 
 export function getMotionOverride() {
-  if (typeof window === "undefined") return "auto";
+  if (typeof window === "undefined") return "full";
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
-    return value === "full" ? "full" : "auto";
+    // Full motion is the site default so the landing carousel is visible
+    // even when Windows reports reduced motion. The nav's Static button
+    // writes an explicit "auto" choice for users who need the grid.
+    return value === "auto" ? "auto" : "full";
   } catch {
-    return "auto";
+    return "full";
   }
 }
 

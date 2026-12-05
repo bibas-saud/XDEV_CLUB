@@ -8,9 +8,9 @@ import { useMotionMode } from "@/hooks/motionPreference";
  * motion/react's own `useReducedMotion` reads the raw OS media query and
  * ignores MotionConfig in this version — so an OS flag set for incidental
  * reasons (Windows setup, browser toggles) would strip every animation
- * with no recourse. This overlay lets the user's explicit choice win:
- * the nav's Motion toggle ("full") always returns false; otherwise the
- * OS preference is respected as designed.
+ * with no recourse. This overlay lets the site's explicit choice win:
+ * full motion is the default, and the nav's Static option ("auto")
+ * restores the OS reduced-motion behaviour when the user asks for it.
  */
 export function useSiteReducedMotion() {
   const motionReduced = useReducedMotion();
