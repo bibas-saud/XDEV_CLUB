@@ -64,7 +64,7 @@ export function SiteFooter() {
                     <li key={link.to}>
                       <Link
                         to={link.to}
-                        className="link-sweep text-sm text-foreground/80 transition-colors duration-200 hover:text-foreground"
+                        className="link-sweep inline-flex min-h-11 items-center text-sm text-foreground/80 transition-colors duration-200 hover:text-foreground"
                       >
                         {link.label}
                       </Link>
@@ -102,7 +102,7 @@ export function SiteFooter() {
           <div className="flex items-center gap-6">
             <a
               href="/admin/login"
-              className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase transition-colors hover:text-foreground"
+              className="inline-flex min-h-11 items-center font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase transition-colors hover:text-foreground"
             >
               Admin console
             </a>
@@ -112,7 +112,7 @@ export function SiteFooter() {
                 if (lenis?.current) lenis.current.scrollTo(0);
                 else window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase transition-colors hover:text-foreground"
+              className="inline-flex min-h-11 items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase transition-colors hover:text-foreground"
             >
               Top <ArrowUp size={12} aria-hidden="true" />
             </button>

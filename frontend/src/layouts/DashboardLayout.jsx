@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { LayoutDashboard, Bell, CalendarDays, Moon, ShieldAlert, Sun, Users, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/hooks/useTheme";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Logo } from "@/components/Logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -112,6 +113,8 @@ export function DashboardLayout() {
       : location.pathname.startsWith("/admin/events/")
         ? "Event Details"
         : "XDEV Club");
+
+  usePageMeta({ title: `${title} — XDEV Club`, noindex: true });
 
   async function handleLogout() {
     await logout();

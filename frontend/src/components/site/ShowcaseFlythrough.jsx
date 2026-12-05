@@ -157,7 +157,7 @@ function HeroIntro({ onDark = false }) {
           <Link
             to={hero.secondaryCta.href}
             className={cn(
-              "arrow-link group font-mono text-xs tracking-[0.18em] uppercase transition-colors hover:text-foreground",
+              "arrow-link group inline-flex min-h-11 items-center font-mono text-xs tracking-[0.18em] uppercase transition-colors hover:text-foreground",
               onDark ? "text-white/60 hover:text-white" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -193,10 +193,11 @@ function StaticReel({ items }) {
                 item.type === "video" ? (
                   <video
                     src={item.src}
+                    poster={item.poster || undefined}
                     muted
                     loop
                     playsInline
-                    preload="metadata"
+                    preload="none"
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -614,10 +615,11 @@ export default function ShowcaseFlythrough() {
                     <video
                       ref={(el) => (videoRefsRef.current[i] = el)}
                       src={item.src}
+                      poster={item.poster || undefined}
                       muted
                       loop
                       playsInline
-                      preload="metadata"
+                      preload="none"
                       className="ring-media h-full w-full object-cover"
                     />
                   ) : (

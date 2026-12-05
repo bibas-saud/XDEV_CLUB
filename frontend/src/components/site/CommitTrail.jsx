@@ -53,9 +53,9 @@ export function CommitTrail({ steps = [], className }) {
                   </>
                 )}
               </p>
-              <h3 className="display-tight mt-3 text-2xl tracking-tight text-balance sm:text-3xl">
+              <h2 className="display-tight mt-3 text-2xl tracking-tight text-balance sm:text-3xl">
                 {step.title}
-              </h3>
+              </h2>
               {step.body && (
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground text-pretty sm:text-base">
                   {step.body}

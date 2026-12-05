@@ -20,7 +20,9 @@ import {
   manifesto,
   marqueeWords,
   pillars,
+  site,
 } from "@/features/public/content";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import {
   useActiveMembers,
   usePublicEvents,
@@ -466,6 +468,43 @@ function MemberChip({ member }) {
   );
 }
 
+function MemberTeaserCard({ member }) {
+  return (
+    <Link
+      to="/team"
+      className="group flex items-center gap-4 border border-border bg-card p-4 transition-colors duration-200 hover:bg-foreground/[0.03] dark:hover:bg-white/[0.04]"
+    >
+      {member.photo_url ? (
+        <img
+          src={member.photo_url}
+          alt=""
+          loading="lazy"
+          width="64"
+          height="64"
+          className="size-16 shrink-0 border border-border object-cover grayscale transition-[filter] duration-300 group-hover:grayscale-0"
+        />
+      ) : (
+        <span className="grid size-16 shrink-0 place-items-center border border-border bg-signal-soft font-mono text-sm text-signal">
+          {initials(member.full_name)}
+        </span>
+      )}
+      <span className="min-w-0">
+        <span className="display-tight block truncate text-xl tracking-tight">
+          {member.full_name}
+        </span>
+        <span className="mt-1 block font-mono text-[10px] tracking-[0.18em] text-signal uppercase">
+          {member.role.replace("-", " ")}
+        </span>
+      </span>
+      <ArrowUpRight
+        size={16}
+        aria-hidden="true"
+        className="ml-auto shrink-0 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+      />
+    </Link>
+  );
+}
+
 function TeamTeaser() {
   const ref = useRef(null);
   const progress = useSceneProgress(ref, { offset: ["start end", "end 70%"] });
@@ -502,6 +541,12 @@ function TeamTeaser() {
             >
               Try again
             </button>
+          </div>
+        ) : members.length <= 3 ? (
+          <div className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2">
+            {members.map((m) => (
+              <MemberTeaserCard key={m.id} member={m} />
+            ))}
           </div>
         ) : members.length ? (
           <>
@@ -583,6 +628,12 @@ function ClosingCta() {
 }
 
 export default function Home() {
+  usePageMeta({
+    title: "XDEV Club — Build what's next",
+    description: site.description,
+    path: "/",
+  });
+
   return (
     <>
       <ShowcaseFlythrough />

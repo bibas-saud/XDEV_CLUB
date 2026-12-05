@@ -69,7 +69,12 @@ export function EventIndexList({ events, className }) {
               to={`/events/${event.id}`}
               onPointerEnter={() => setActive(i)}
               onPointerLeave={() => setActive(null)}
-              className="group relative grid grid-cols-[auto_1fr_auto] items-center gap-x-5 py-6 transition-colors duration-200 ease-out sm:grid-cols-[3.5rem_1fr_auto_auto] sm:gap-x-8 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className={cn(
+                "group relative grid grid-cols-[auto_1fr_1.125rem] items-center gap-x-5 py-6 transition-colors duration-200 ease-out sm:gap-x-8 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                event.status === "past"
+                  ? "sm:grid-cols-[3.5rem_1fr_1.125rem]"
+                  : "sm:grid-cols-[3.5rem_1fr_auto_auto_1.125rem]"
+              )}
             >
               {/* hover wash */}
               <span
@@ -107,22 +112,26 @@ export function EventIndexList({ events, className }) {
                 </span>
               </span>
 
-              <span className="relative hidden font-mono text-xs tabular-nums text-muted-foreground sm:block">
-                {event.spots_left > 0
-                  ? `${event.spots_left} left`
-                  : "full"}
-              </span>
+              {event.status !== "past" && (
+                <span className="relative hidden font-mono text-xs tabular-nums text-muted-foreground sm:block">
+                  {event.spots_left > 0
+                    ? `${event.spots_left} left`
+                    : "full"}
+                </span>
+              )}
 
-              <span
-                className={cn(
-                  "relative hidden w-20 text-right font-mono text-xs sm:block",
-                  event.is_free || event.fee_amount == null
-                    ? "text-muted-foreground"
-                    : "text-foreground"
-                )}
-              >
-                {formatFee(event.fee_amount, event.currency, event.is_free)}
-              </span>
+              {event.status !== "past" && (
+                <span
+                  className={cn(
+                    "relative hidden w-20 text-right font-mono text-xs sm:block",
+                    event.is_free || event.fee_amount == null
+                      ? "text-muted-foreground"
+                      : "text-foreground"
+                  )}
+                >
+                  {formatFee(event.fee_amount, event.currency, event.is_free)}
+                </span>
+              )}
 
               <ArrowUpRight
                 size={18}

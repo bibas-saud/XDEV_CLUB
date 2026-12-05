@@ -3,8 +3,15 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { CommitTrail } from "@/components/site/CommitTrail";
 import { Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { story } from "@/features/public/content";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function Story() {
+  usePageMeta({
+    title: "Story — XDEV Club",
+    description: story.lede,
+    path: "/story",
+  });
+
   return (
     <>
       {/* Opening */}

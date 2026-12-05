@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { CalendarDays, ScanLine, ShieldCheck, UserX } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { api, apiError } from "@/config/api";
 import { Logo } from "@/components/Logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -26,6 +27,15 @@ export default function PublicMember() {
     queryFn: () => fetchPublicMember(id),
     retry: false,
     staleTime: 60_000,
+  });
+
+  usePageMeta({
+    title: member ? `${member.full_name} — XDEV Club` : "Member — XDEV Club",
+    description:
+      member?.description || "A verified public profile from XDEV Club.",
+    path: `/m/${id}`,
+    image: member?.photo_url,
+    noindex: !isLoading && !member,
   });
 
   return (

@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { registerParticipantPublic } from "@/features/events/services/eventsApi";
 import { usePublicEvent } from "@/features/public/hooks/usePublicData";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiError } from "@/config/api";
 import { formatDate, formatFee, formatTime } from "@/utils/format";
 import {
@@ -408,6 +409,16 @@ export default function EventShowcase() {
   const [photoIndex, setPhotoIndex] = useState(-1);
   const reduced = useSiteReducedMotion();
 
+  usePageMeta({
+    title: event ? `${event.name} — XDEV Club` : "Event — XDEV Club",
+    description:
+      event?.description ||
+      "An XDEV Club event — workshops, competitions, and community.",
+    path: `/events/${id}`,
+    image: event?.cover_image_url,
+    noindex: !isLoading && !event,
+  });
+
   if (isError || (!isLoading && !event)) {
     return (
       <section className="grid min-h-svh place-items-center px-5 pt-24 text-center">
@@ -460,7 +471,9 @@ export default function EventShowcase() {
     {
       icon: Users,
       label: "Capacity",
-      value: `${event.registration_count}/${event.max_capacity} · ${event.spots_left} left`,
+      value: `${event.registration_count}/${event.max_capacity}${
+        event.status === "past" ? "" : ` · ${event.spots_left} left`
+      }`,
     },
   ];
 
@@ -468,13 +481,42 @@ export default function EventShowcase() {
     <>
       {/* Cover — curtain reveal, meta strip below */}
       <section className="pt-16">
-        <ImageReveal
-          src={
-            event.cover_image_url ??
-            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Crect width='16' height='9' fill='%23e5e5e5'/%3E%3C/svg%3E"
-          }
-          className="h-[52svh] min-h-[360px] w-full border-b border-border"
-        />
+        {event.cover_image_url || event.photos?.[0] ? (
+          <ImageReveal
+            src={event.cover_image_url ?? event.photos[0]}
+            className="h-[52svh] min-h-[360px] w-full border-b border-border"
+          />
+        ) : (
+          <div className="relative flex h-[52svh] min-h-[360px] w-full items-end overflow-hidden border-b border-border bg-[#09090b]">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 opacity-30"
+              style={{
+                backgroundImage:
+                  "linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)",
+                backgroundSize: "48px 48px",
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -right-20 -top-24 size-[34rem] rounded-full bg-signal/20 blur-[120px]"
+            />
+            <div
+              aria-hidden="true"
+              className="relative mx-auto w-full max-w-[110rem] px-5 pb-10 sm:px-8 sm:pb-14"
+            >
+              <p className="font-mono text-[11px] tracking-[0.24em] text-signal uppercase">
+                XDEV / {event.type}
+              </p>
+              <p className="display-tight mt-3 text-[clamp(3rem,8vw,7rem)] leading-none text-white">
+                {event.name}
+              </p>
+              <p className="mt-4 font-mono text-[11px] tracking-[0.2em] text-white/50 uppercase">
+                {formatDate(event.event_date)} / {event.venue}
+              </p>
+            </div>
+          </div>
+        )}
         <div className="mx-auto max-w-[110rem] px-5 sm:px-8">
           <motion.div
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}

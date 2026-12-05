@@ -66,9 +66,9 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <MotionModeProvider>
-        <AuthProvider>
-          <BrowserRouter>
-          <Suspense fallback={<RouteFallback />}>
+        <BrowserRouter>
+          <AuthProvider>
+            <Suspense fallback={<RouteFallback />}>
           <Routes>
             {/* ── Public website ─────────────────────────────────── */}
             <Route element={<SiteLayout />}>
@@ -118,10 +118,10 @@ export default function App() {
               </Route>
             </Route>
           </Routes>
-            <Toaster position="top-right" richColors closeButton theme={theme} />
-          </Suspense>
-          </BrowserRouter>
-        </AuthProvider>
+              <Toaster position="top-right" richColors closeButton theme={theme} />
+            </Suspense>
+          </AuthProvider>
+        </BrowserRouter>
       </MotionModeProvider>
     </QueryClientProvider>
   );

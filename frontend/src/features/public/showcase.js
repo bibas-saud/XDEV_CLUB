@@ -13,6 +13,13 @@ import { showcaseTitles } from "./content";
 const IMAGE_RE = /\.(jpe?g|png|webp|avif)$/i;
 const VIDEO_RE = /\.(mp4|webm)$/i;
 
+/* Poster frames keep the reel visual while `preload="none"` avoids
+   downloading multi-megabyte videos until they rotate to the front. */
+const VIDEO_POSTERS = {
+  "03video.mp4": "/showcase-posters/03video.jpg",
+  "10video.mp4": "/showcase-posters/10video.jpg",
+};
+
 const modules = import.meta.glob(
   "../../assets/showcase/*.{jpg,jpeg,png,webp,avif,mp4,webm}",
   { eager: true, query: "?url", import: "default" },
@@ -38,6 +45,7 @@ export const showcaseItems = Object.entries(modules)
     return {
       src,
       type: VIDEO_RE.test(file) ? "video" : IMAGE_RE.test(file) ? "image" : null,
+      poster: VIDEO_POSTERS[file] ?? null,
       title:
         showcaseTitles[file.replace(/\.[^.]+$/, "")] ?? titleFromFilename(file),
     };

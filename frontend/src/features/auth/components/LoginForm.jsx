@@ -58,8 +58,8 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShowPassword((s) => !s)}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-            tabIndex={-1}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1 px-2 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             {showPassword ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
             {showPassword ? "Hide" : "Show"}
@@ -76,7 +76,7 @@ export function LoginForm() {
         />
       </div>
 
-      <Button type="submit" size="lg" disabled={loginMutation.isPending}>
+      <Button type="submit" size="lg" disabled={loginMutation.isPending} className="min-h-11">
         {loginMutation.isPending && <Loader2 className="animate-spin" />}
         Sign in
       </Button>

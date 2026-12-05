@@ -25,6 +25,7 @@ import {
   StaggerItem,
 } from "@/components/site/motion";
 import { useActiveMembers } from "@/features/public/hooks/usePublicData";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const ROLE_ORDER = [
   "president",
@@ -260,9 +261,12 @@ function TeamInner() {
               <ArrowLeft size={13} aria-hidden="true" /> Index
             </Link>
           </Reveal>
-          <h1 className="display mt-8 text-[clamp(3.4rem,11vw,10rem)]">
-            <span className="block">The</span>
-            <span className="block text-stroke">People</span>
+          <h1
+            aria-label="The People"
+            className="display mt-8 text-[clamp(3.4rem,11vw,10rem)]"
+          >
+            <span aria-hidden="true" className="block">The</span>
+            <span aria-hidden="true" className="block text-stroke">People</span>
           </h1>
           <div className="mt-8 flex flex-col justify-between gap-4 border-t border-border pt-5 sm:flex-row">
             <Reveal delay={0.3}>
@@ -367,5 +371,12 @@ function TeamInner() {
 }
 
 export default function Team() {
+  usePageMeta({
+    title: "Team — XDEV Club",
+    description:
+      "Meet the builders behind XDEV Club — the people running workshops, shipping projects, and keeping the community moving.",
+    path: "/team",
+  });
+
   return <TeamInner />;
 }

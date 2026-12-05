@@ -3,11 +3,12 @@ import { ArrowLeft } from "lucide-react";
 import { EventIndexList } from "@/components/site/EventIndexList";
 import { Reveal } from "@/components/site/motion";
 import { usePublicEvents } from "@/features/public/hooks/usePublicData";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 function EventSection({ index, title, status, limit }) {
   const { data, isLoading } = usePublicEvents(status, limit);
   const events = data?.items ?? [];
-  if (!isLoading && events.length === 0) return null;
+  if (!isLoading && events.length === 0 && status !== "upcoming") return null;
 
   return (
     <section className="mx-auto max-w-[110rem] px-5 sm:px-8">
@@ -32,8 +33,17 @@ function EventSection({ index, title, status, limit }) {
               />
             ))}
           </div>
-        ) : (
+        ) : events.length ? (
           <EventIndexList events={events} />
+        ) : (
+          <div className="border border-dashed border-border p-10 text-center sm:p-14">
+            <p className="display-tight text-2xl text-muted-foreground">
+              No upcoming events yet.
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              New events drop soon — check back shortly.
+            </p>
+          </div>
         )}
       </div>
     </section>
@@ -41,6 +51,13 @@ function EventSection({ index, title, status, limit }) {
 }
 
 export default function EventsPage() {
+  usePageMeta({
+    title: "Events — XDEV Club",
+    description:
+      "Workshops, hackathons, and competitions from XDEV Club. Registration takes under a minute.",
+    path: "/events",
+  });
+
   return (
     <>
       <section className="grain relative overflow-hidden pt-36 pb-16 sm:pt-44">

@@ -1,8 +1,16 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Reveal } from "@/components/site/motion";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function SiteNotFound() {
+  usePageMeta({
+    title: "Not Found — XDEV Club",
+    description: "The page you followed doesn't exist, but plenty of working routes do.",
+    path: "/",
+    noindex: true,
+  });
+
   return (
     <section className="grain relative grid min-h-svh place-items-center overflow-hidden px-5 pt-24 text-center">
       <div className="relative">
@@ -11,9 +19,12 @@ export default function SiteNotFound() {
             404 · route not found
           </p>
         </Reveal>
-        <h1 className="display mt-6 text-[clamp(3rem,10vw,8rem)]">
-          <span className="block">Not</span>
-          <span className="block text-stroke">Shipped</span>
+        <h1
+          aria-label="Not Shipped"
+          className="display mt-6 text-[clamp(3rem,10vw,8rem)]"
+        >
+          <span aria-hidden="true" className="block">Not</span>
+          <span aria-hidden="true" className="block text-stroke">Shipped</span>
         </h1>
         <Reveal delay={0.3}>
           <p className="mx-auto mt-6 max-w-sm text-sm leading-relaxed text-muted-foreground">

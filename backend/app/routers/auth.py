@@ -32,7 +32,7 @@ def login(body: LoginRequest, response: Response, db: Session = Depends(get_db))
         max_age=config.jwt_expires_minutes * 60,
         httponly=True,
         samesite="lax",
-        secure=False,
+        secure=config.frontend_base_url.startswith("https://"),
         path="/",
     )
     return admin

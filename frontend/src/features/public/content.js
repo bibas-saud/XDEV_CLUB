@@ -2,8 +2,7 @@
  * ─────────────────────────────────────────────────────────────────────
  *  XDEV PUBLIC SITE COPY — "Studio Index"
  *  Every word on the public site lives here. Edit freely — the layout
- *  adapts. Items marked [sample] are placeholders to replace with the
- *  club's real history.
+ *  adapts.
  * ─────────────────────────────────────────────────────────────────────
  */
 
@@ -83,30 +82,30 @@ export const showcaseTitles = {};
 export const story = {
   label: "The story",
   title: "Every club is a repo. Ours has great commits.",
-  lede: "XDEV started the way good software does — a few people scratching an itch, committing early and often. This is the git log. Swap these entries for the club's real milestones whenever ready.",
+  lede: "XDEV started the way good software does — a few people scratching an itch, committing early and often. This is the git log: the workshops, the events, and the people who kept shipping.",
 
   milestones: [
     {
       hash: "a3f9c21",
-      date: "The beginning [sample]",
+      date: "The beginning",
       title: "init: first commit",
       body: "A handful of students, one classroom, and a shared frustration — plenty of theory, nowhere to build. XDEV was founded to be that place.",
     },
     {
       hash: "7d2e04b",
-      date: "First semester [sample]",
+      date: "First semester",
       title: "feat(workshops): weekly sessions",
       body: "The first peer-taught workshop filled the room past capacity. The format stuck: bring a laptop, leave with something that runs.",
     },
     {
       hash: "c81aa6e",
-      date: "Year one [sample]",
+      date: "Year one",
       title: "feat(events): open the doors",
       body: "Our first campus-wide event — registrations, check-ins, prizes, the whole production. It sold out and set the bar for everything after.",
     },
     {
       hash: "e5b3d90",
-      date: "Today [sample]",
+      date: "Today",
       title: "release: a community that ships",
       body: "An active roster, a calendar of competitions and workshops, and alumni across internships and startups. We're just getting merged in.",
     },

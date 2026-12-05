@@ -2,7 +2,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useTheme } from "@/hooks/useTheme";
 import { useLenis } from "@/hooks/lenis";
@@ -65,9 +65,11 @@ function MotionToggle({ className }) {
 
 export function SiteNav() {
   const [open, setOpen] = useState(false);
+  const [portalContainer, setPortalContainer] = useState(null);
   const reduced = useSiteReducedMotion();
   const lenisRef = useLenis();
   const firstLinkRef = useRef(null);
+  const menuButtonRef = useRef(null);
 
   /* Radix's scroll-lock alone can't hold the page: Lenis owns the wheel.
      Hand the virtual scroll back while the sheet is open. */
@@ -77,6 +79,22 @@ export function SiteNav() {
     lenis?.stop();
     return () => lenis?.start();
   }, [open, lenisRef]);
+
+  /* Native scroll must stop too. Radix handles focus and Escape, but
+     Lenis + the fixed sheet can still let the page behind move. */
+  useEffect(() => {
+    if (!open) return;
+    const body = document.body;
+    const html = document.documentElement;
+    const prevBody = body.style.overflow;
+    const prevHtml = html.style.overflow;
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    return () => {
+      body.style.overflow = prevBody;
+      html.style.overflow = prevHtml;
+    };
+  }, [open]);
 
   return (
     <>
@@ -90,7 +108,7 @@ export function SiteNav() {
           <Link
             to="/"
             aria-label="XDEV Club home"
-            className="rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+            className="-ml-2 grid min-h-11 min-w-11 place-items-center rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Logo markOnly className="h-7 w-auto" />
           </Link>
@@ -104,7 +122,7 @@ export function SiteNav() {
                 end={link.to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "px-4 py-3 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-200",
+                    "inline-flex min-h-11 items-center px-4 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-200",
                     isActive
                       ? "text-signal"
                       : "text-muted-foreground hover:text-foreground"
@@ -117,7 +135,7 @@ export function SiteNav() {
             <span aria-hidden="true" className="mx-2 h-4 w-px bg-border" />
             <a
               href="/admin/login"
-              className="px-4 py-3 font-mono text-[11px] tracking-[0.2em] text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground"
+              className="inline-flex min-h-11 items-center px-4 font-mono text-[11px] tracking-[0.2em] text-muted-foreground uppercase transition-colors duration-200 hover:text-foreground"
             >
               Admin
             </a>
@@ -129,6 +147,7 @@ export function SiteNav() {
           <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
             <DialogPrimitive.Trigger asChild>
               <button
+                ref={menuButtonRef}
                 type="button"
                 className="min-h-11 px-3 font-mono text-[11px] tracking-[0.2em] uppercase focus-visible:ring-2 focus-visible:ring-ring md:hidden"
               >
@@ -136,15 +155,19 @@ export function SiteNav() {
               </button>
             </DialogPrimitive.Trigger>
             <AnimatePresence>
-              {open && (
-                <DialogPrimitive.Portal forceMount>
+              {open && portalContainer && (
+                <DialogPrimitive.Portal forceMount container={portalContainer}>
                   <DialogPrimitive.Content
                     asChild
                     forceMount
                     className="fixed inset-0 z-[60] bg-background md:hidden"
                     onOpenAutoFocus={(e) => {
                       e.preventDefault();
-                      firstLinkRef.current?.focus();
+                      firstLinkRef.current?.focus({ preventScroll: true });
+                    }}
+                    onCloseAutoFocus={(e) => {
+                      e.preventDefault();
+                      menuButtonRef.current?.focus({ preventScroll: true });
                     }}
                   >
                     <motion.div
@@ -156,7 +179,7 @@ export function SiteNav() {
                           ? { opacity: { duration: 0.15 } }
                           : { duration: 0.25, ease: [0.19, 1, 0.22, 1] }
                       }
-                      className="flex max-h-svh flex-col"
+                      className="flex h-full max-h-svh w-full flex-col overflow-y-auto"
                     >
                       <DialogPrimitive.Title className="sr-only">
                         Club navigation
@@ -164,6 +187,16 @@ export function SiteNav() {
                       <DialogPrimitive.Description className="sr-only">
                         Jump between the studio index pages.
                       </DialogPrimitive.Description>
+
+                      <DialogPrimitive.Close asChild>
+                        <button
+                          type="button"
+                          aria-label="Close menu"
+                          className="absolute right-4 top-3 z-20 grid size-11 place-items-center border border-border bg-background/80 text-foreground backdrop-blur transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <X size={18} aria-hidden="true" />
+                        </button>
+                      </DialogPrimitive.Close>
 
                       <div aria-hidden="true" className="h-16 shrink-0" />
 
@@ -213,7 +246,7 @@ export function SiteNav() {
                         <span className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
                           XDEV — Build what's next
                         </span>
-                        <div className="flex items-center">
+                        <div className="flex items-center gap-1">
                           <MotionToggle />
                           <ThemeToggle />
                         </div>
@@ -226,6 +259,10 @@ export function SiteNav() {
           </DialogPrimitive.Root>
         </nav>
       </header>
+
+      {/* Portal target lives outside the backdrop-filter header. A fixed
+          descendant of the header would be trapped in its 64px box. */}
+      <div ref={setPortalContainer} />
     </>
   );
 }
