@@ -44,24 +44,12 @@ services:
         value: '["https://xdev-club.onrender.com"]'
       - key: SUPABASE_PROJECT_URL
         value: https://qjpfexxgszsvtiveoacp.supabase.co
-      - key: SUPABASE_SECRET_KEY
-        sync: false
       - key: SUPABASE_PHOTOS_BUCKET
         value: members
       - key: SUPABASE_ID_CARDS_BUCKET
         value: id-cards
       - key: SUPABASE_EVENTS_BUCKET
         value: events
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: 587
-      - key: SMTP_USERNAME
-        sync: false
-      - key: SMTP_PASSWORD
-        sync: false
-      - key: SMTP_FROM
-        sync: false
       - key: FRONTEND_BASE_URL
         value: https://xdev-club.onrender.com
       - key: INVITE_EXPIRY_HOURS
